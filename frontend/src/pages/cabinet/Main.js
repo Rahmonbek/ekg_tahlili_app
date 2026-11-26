@@ -66,6 +66,7 @@ import SaDictionaries from './superadmin/SaDictionaries'
 import SaAiUsage from './superadmin/SaAiUsage'
 import ImpersonationBanner from './superadmin/ImpersonationBanner'
 import SaBilling from './superadmin/SaBilling'
+import SaShopOrders from './superadmin/SaShopOrders'
 import Billing from './billing/Billing'
 import { BillingLimitModal, BillingStrip } from '../../components/BillingLimitModal'
 
@@ -445,6 +446,7 @@ export default function Main() {
                             ['/sa/dictionaries', <SaDictionaries />],
                             ['/sa/ai-usage', <SaAiUsage />],
                             ['/sa/billing', <SaBilling />],
+                            ['/sa/shop', <SaShopOrders />],
                         ].map(([path, element]) => (
                             <Route key={path} path={path} element={
                                 <ProtectedRoute allowedRoles={[1]} userRole={user.roleId}>{element}</ProtectedRoute>

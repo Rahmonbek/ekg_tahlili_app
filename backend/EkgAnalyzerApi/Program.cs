@@ -186,6 +186,18 @@ builder.Services.AddRateLimiter(options => {
         opt.SegmentsPerWindow = 4;
         opt.PermitLimit = 100;
     });
+
+    // Do'kon buyurtmasi (ochiq forma) — har bir IP dan 5 ta / 10 daqiqa.
+    // Yuqoridagilardan farqli — IP bo'yicha bo'lingan: bir spamchi boshqa
+    // mijozlarning buyurtmasini to'sib qo'ymasin.
+    options.AddPolicy("shop-order", ctx => System.Threading.RateLimiting.RateLimitPartition.GetSlidingWindowLimiter(
+        EkgAnalyzerApi.Helpers.ClientIp.Resolve(ctx)?.ToString() ?? "unknown",
+        _ => new System.Threading.RateLimiting.SlidingWindowRateLimiterOptions
+        {
+            Window = TimeSpan.FromMinutes(10),
+            SegmentsPerWindow = 5,
+            PermitLimit = 5,
+        }));
 });
 // Rolga asoslangan avtorizatsiya siyosatlari.
 // Ilgari rol tekshiruvi faqat frontendda edi — shifokor yoki hamshira

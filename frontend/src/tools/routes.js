@@ -5,7 +5,7 @@ import { MdOutlineMedicalInformation } from "react-icons/md";
 import { GiTestTubes } from "react-icons/gi";
 import { RiPulseLine } from 'react-icons/ri';
 import { GiMicroscope, GiBrain } from 'react-icons/gi';
-import { VideoCameraOutlined, TeamOutlined, MedicineBoxOutlined, SafetyCertificateOutlined, DashboardOutlined, QuestionCircleOutlined, AppstoreOutlined, BankOutlined, UserOutlined, FileSearchOutlined, BookOutlined, RobotOutlined } from '@ant-design/icons';
+import { VideoCameraOutlined, TeamOutlined, MedicineBoxOutlined, SafetyCertificateOutlined, DashboardOutlined, QuestionCircleOutlined, AppstoreOutlined, BankOutlined, UserOutlined, FileSearchOutlined, BookOutlined, RobotOutlined, ShoppingOutlined } from '@ant-design/icons';
 
 // Klinika ichidagi ish bandlari. SuperAdmin (1) ga ko'rsatilmaydi: uning
 // klinikasi yo'q, bu ro'yxatlar esa klinika bo'yicha filtrlanadi — u
@@ -22,6 +22,7 @@ const SUPERADMIN_ROUTES = [
     { path: '/sa/dictionaries', icon: <BookOutlined />, title: 'sa_dictionaries', tools: 'sa/dictionaries', role_id: [1], unread_key: null, requires_active: false },
     { path: '/sa/ai-usage', icon: <RobotOutlined />, title: 'sa_ai_usage', tools: 'sa/ai-usage', role_id: [1], unread_key: null, requires_active: false },
     { path: '/sa/billing', icon: <IoIosCard />, title: 'sa_billing', tools: 'sa/billing', role_id: [1], unread_key: null, requires_active: false },
+    { path: '/sa/shop', icon: <ShoppingOutlined />, title: 'sa_shop', tools: 'sa/shop', role_id: [1], unread_key: null, requires_active: false },
 ];
 // Yon paneldagi nomlar ATAYLAB alohida kalitlarda (`nav_*`).
 // `analyse_ecg` kabi kalitlar sahifa sarlavhalarida, teglarda va jadval
@@ -127,7 +128,18 @@ export const routers = [
         unread_key: null,
         requires_active: false
     },
-    
+    {
+        // Online do'kon (NMED Adapter va to'plamlar) — ochiq `/shop` sahifasi,
+        // kabinet tashqarisida chiziladi (App.js), buyurtma SuperAdminga boradi
+        path: '/shop',
+        icon: <ShoppingOutlined />,
+        title: "nav_shop",
+        tools: "shop",
+        role_id: [2, 3],
+        unread_key: null,
+        requires_active: false
+    },
+
 
     // Klinika laboratoriya statistikasi + klinik qoidalar asosidagi xavf signallari
     {

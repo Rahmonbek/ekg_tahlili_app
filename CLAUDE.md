@@ -406,6 +406,25 @@ SuperAdmin o'zgartiradi, landing ham shu jadvaldan o'qiydi).
   landing `#tariflar`. 402 → `Api.js` hodisa tarqatadi →
   `components/BillingLimitModal`; `BillingStrip` — limit tugayotgani haqida.
 
+**Online do'kon** (2026-11-26, migratsiya `20261126100000_ShopOrders`) — NMED
+Adapter (EKG/Holter/SMAD apparatidan natijani platformaga yuboradi) va adapter
+bilan to'plamlar sotuvi. To'lov YO'Q — buyurtma so'rovi, menejer qo'ng'iroq qiladi.
+
+* **Sahifa** `/shop` — ochiq, login shart emas; `App.js` uni Auth/Main dan
+  OLDIN chizadi (kirgan foydalanuvchida ham bir xil, forma profildan to'ldiriladi).
+  `pages/shop/ShopPage.js` + `.css` (`shop-*`, o'zgaruvchilar `LandingPage.css`
+  dan). Landing: menyuda «Do'kon», `ShopTeaser` bloki; kabinetda admin/direktor
+  menyusida. Rasmlar `images/shop/{kod}-{graphite|white}.webp` (har mahsulot 2 rangda).
+* **Katalog — yagona manba** `Services/Shop/ShopCatalog.cs` (narx, `Available`,
+  ranglar); frontend narx/mavjudlikni `GET api/shop/products` dan oladi. Sotuvga
+  chiqarish = `Available = true`; sotuvda yo'q mahsulotga buyurtma 400.
+* `POST api/shop/orders` (anonim): narx katalogdan nusxalanadi, telefon
+  `998XXXXXXXXX`. Spam: IP bo'yicha `shop-order` cheklovi (5 / 10 daq,
+  `Helpers/ClientIp` — nginx ortida oxirgi `X-Forwarded-For`), yashirin
+  `website` maydoni, bir xil telefon+mahsulot+rang 10 daqiqada bitta yozuv.
+* SuperAdmin `/sa/shop` (`SaShopOrders.js`, `api/superadmin/shop/orders`):
+  holat new → contacted → completed | cancelled, izoh, spamni o'chirish.
+
 **SuperAdmin kabineti** (rol 1, `tasks-superadmin.md`) — butun platformani
 kuzatish va boshqarish: panel, klinikalar, xodimlar, bemorlar, barcha 6 turdagi
 tahlillar, spravochniklar + lab katalogi, AI xarajati (`ai_usage`), audit, tizim holati.

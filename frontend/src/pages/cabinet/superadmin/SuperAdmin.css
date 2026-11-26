@@ -232,3 +232,23 @@
   .sa-kpi-value { font-size: 20px; }
   .sa-kpi-sub { font-size: 12px; }
 }
+
+/* ── Do'kon buyurtmalari (`SaShopOrders`) ── */
+.sa-shop-tabs { margin-bottom: 16px; overflow-x: auto; }
+.sa-shop-product { display: flex; align-items: center; gap: 10px; }
+.sa-shop-product img { width: 72px; height: 37px; object-fit: cover; border-radius: 6px; background: #e6e7eb; flex: 0 0 auto; }
+.sa-shop-product b, .sa-shop-customer b { display: block; color: var(--sa-ink); font-weight: 600; }
+.sa-shop-product span, .sa-shop-customer span { display: block; color: var(--sa-muted); font-size: 13px; }
+.sa-shop-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(15, 23, 42, 0.2); vertical-align: -1px; }
+.sa-shop-dot.is-graphite { background: #3b434b; }
+.sa-shop-dot.is-white { background: #f3f6f6; }
+.sa-shop-phone { white-space: nowrap; color: var(--sa-ink); }
+.sa-shop-status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
+.sa-shop-note {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; width: 100%;
+  padding: 4px 6px; border: 1px dashed transparent; border-radius: 6px; background: none;
+  color: var(--sa-text); text-align: left; cursor: pointer; font: inherit;
+}
+.sa-shop-note:hover { border-color: var(--sa-line); background: var(--sa-bg); }
+.sa-shop-note span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sa-shop-note .anticon { color: var(--sa-muted); margin-top: 3px; }

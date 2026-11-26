@@ -1,0 +1,864 @@
+/* Online do'kon (`/shop`). O'zgaruvchilar va tugmalar — LandingPage.css
+   (`.landing-page-shell`); bu yerda faqat `shop-*` klasslari. */
+
+.shop-page {
+  --shop-photo: #dedee7;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.shop-page main {
+  flex: 1 0 auto;
+}
+
+/* ── Shapka ─────────────────────────────────────────────────────────────── */
+.shop-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  border-bottom: 1px solid var(--line);
+  background: rgba(244, 249, 248, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.shop-header-inner {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 72px;
+}
+
+.shop-header-tag {
+  margin-left: 2px;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--teal-wash);
+  color: var(--teal-deep);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.shop-header-links {
+  margin-left: auto;
+}
+
+.shop-header-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-soft);
+  font-size: 0.94rem;
+  font-weight: 600;
+  transition: color 0.2s var(--ease);
+}
+
+.shop-header-links a:hover {
+  color: var(--teal-deep);
+}
+
+/* ── Hero / adapter ─────────────────────────────────────────────────────── */
+.shop-hero {
+  padding: 64px 0 88px;
+  background: var(--gradient-mesh), var(--bg);
+}
+
+.shop-hero-head {
+  max-width: 760px;
+  margin-bottom: 40px;
+}
+
+.shop-hero-head h1 {
+  margin: 16px 0 0;
+  color: var(--ink);
+  font-size: clamp(2rem, 3.6vw, 3.1rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+}
+
+.shop-accent {
+  background: var(--gradient-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.shop-hero-head p {
+  max-width: 640px;
+  margin: 18px 0 0;
+  color: var(--ink-soft);
+  font-size: 1.1rem;
+  line-height: 1.7;
+}
+
+.shop-spotlight {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+}
+
+.shop-spotlight-media {
+  position: relative;
+  min-height: 100%;
+  background: var(--shop-photo);
+}
+
+/* Rasm ustun balandligini to'ldiradi (o'ng ustun matni uzun bo'lsa ham);
+   `aspect-ratio` bu yerda o'chiq — aks holda kenglik balandlikdan
+   hisoblanib, rasm o'ng ustunni yopib qo'yadi */
+.shop-spotlight-media .shop-image {
+  width: 100%;
+  height: 100%;
+  min-height: 360px;
+  aspect-ratio: auto;
+  background: transparent;
+}
+
+/* Mahsulot butunligicha ko'rinsin (kesilmasin); bo'sh joy fotosurat
+   fonining rangi bilan to'ldiriladi */
+.shop-spotlight-media .shop-image img {
+  object-fit: contain;
+  transform: scale(1.14);
+}
+
+/* Fotosuratda mahsulot atrofida ~7% bo'sh joy bor — biroz kattalashtiriladi */
+.shop-spotlight-media .shop-image img.is-active {
+  transform: scale(1.1);
+}
+
+.shop-spotlight-media {
+  background: linear-gradient(180deg, #d6d7e1 0%, #e3e3eb 100%);
+}
+
+.shop-spotlight-info {
+  display: flex;
+  flex-direction: column;
+  padding: 40px 40px 36px;
+}
+
+.shop-spotlight-info h2 {
+  margin: 8px 0 0;
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.shop-spotlight-info > p {
+  margin: 12px 0 0;
+  color: var(--ink-soft);
+  line-height: 1.65;
+}
+
+.shop-spotlight-colors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: 0.94rem;
+}
+
+.shop-spotlight-colors b {
+  color: var(--ink);
+}
+
+.shop-spotlight-price {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+.shop-spotlight-price b {
+  font-size: 2.5rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.shop-spotlight-price span {
+  color: var(--ink-muted);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.shop-spotlight-cta {
+  width: 100%;
+  margin-top: 22px;
+}
+
+.shop-spotlight-perks {
+  display: grid;
+  gap: 10px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+
+.shop-spotlight-perks li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  line-height: 1.45;
+}
+
+.shop-spotlight-perks svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--teal);
+}
+
+/* ── Rasm (ikki rang ustma-ust) ─────────────────────────────────────────── */
+.shop-image {
+  position: relative;
+  aspect-ratio: 1756 / 895;
+  overflow: hidden;
+  background: var(--shop-photo);
+}
+
+.shop-image img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.015);
+  transition: opacity 0.45s var(--ease), transform 0.6s var(--ease);
+}
+
+.shop-image img.is-active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* ── Rang tanlash ───────────────────────────────────────────────────────── */
+.shop-colors {
+  display: inline-flex;
+  gap: 8px;
+}
+
+.shop-color {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 14px 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.shop-color:hover {
+  border-color: var(--teal);
+}
+
+.shop-color.is-active {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(17, 148, 136, 0.16);
+  color: var(--ink);
+}
+
+.shop-color:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+.shop-color-dot {
+  width: 22px;
+  height: 22px;
+  border: 1px solid rgba(12, 43, 41, 0.18);
+  border-radius: 50%;
+  box-shadow: inset 0 -2px 4px rgba(0, 0, 0, 0.12);
+}
+
+.shop-colors.is-compact {
+  flex: 0 0 auto;
+  gap: 4px;
+}
+
+.shop-colors.is-compact .shop-color {
+  min-height: 30px;
+  padding: 0;
+  border: 2px solid transparent;
+  background: transparent;
+}
+
+.shop-colors.is-compact .shop-color.is-active {
+  border-color: var(--teal);
+  box-shadow: none;
+}
+
+/* ── Belgilar ───────────────────────────────────────────────────────────── */
+.shop-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.shop-spotlight-media .shop-badge,
+.shop-card-media .shop-badge {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 2;
+}
+
+.shop-badge.is-available {
+  background: var(--teal);
+  color: #fff;
+  box-shadow: 0 8px 20px -8px rgba(17, 148, 136, 0.6);
+}
+
+.shop-badge.is-soon {
+  background: #fff4e0;
+  color: #a4600c;
+  border: 1px solid #f6d9a6;
+}
+
+/* ── Portlar ────────────────────────────────────────────────────────────── */
+.shop-ports {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.shop-port {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.shop-port-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--teal-wash);
+  color: var(--teal-deep);
+  font-size: 1.1rem;
+}
+
+.shop-port strong {
+  display: block;
+  font-size: 0.95rem;
+}
+
+.shop-port div span {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-muted);
+  font-size: 0.84rem;
+  line-height: 1.35;
+}
+
+/* ── Bo'limlar ──────────────────────────────────────────────────────────── */
+.shop-section {
+  padding: 88px 0;
+}
+
+.shop-section-alt {
+  background: var(--surface-soft);
+}
+
+.shop-section-head {
+  max-width: 640px;
+  margin-bottom: 40px;
+}
+
+.shop-section-head h2 {
+  margin: 14px 0 0;
+  font-size: clamp(1.7rem, 2.6vw, 2.3rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.shop-section-head p {
+  margin: 12px 0 0;
+  color: var(--ink-soft);
+  font-size: 1.02rem;
+  line-height: 1.65;
+}
+
+.shop-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shop-step {
+  position: relative;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.shop-step-num {
+  position: absolute;
+  top: 22px;
+  right: 24px;
+  color: var(--line-strong);
+  font-size: 2.6rem;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.shop-step-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--gradient-brand);
+  color: #fff;
+  font-size: 1.25rem;
+}
+
+.shop-step h3 {
+  margin: 18px 0 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+}
+
+.shop-step p {
+  margin: 8px 0 0;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+/* ── To'plam kartochkalari ──────────────────────────────────────────────── */
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.shop-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+}
+
+.shop-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+}
+
+.shop-card-media {
+  position: relative;
+}
+
+.shop-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.shop-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 22px 22px 20px;
+}
+
+.shop-card-kicker {
+  color: var(--teal);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.shop-card-body h3 {
+  margin: 8px 0 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.shop-card-body h3 small {
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.shop-card-body > p {
+  flex: 1;
+  margin: 10px 0 0;
+  color: var(--ink-soft);
+  font-size: 0.93rem;
+  line-height: 1.6;
+}
+
+.shop-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.shop-price {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.shop-price b {
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.shop-price span {
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.shop-soon-note {
+  color: #a4600c;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+/* ── Footer ─────────────────────────────────────────────────────────────── */
+.shop-footer {
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.shop-footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 24px 0;
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+}
+
+.shop-footer-inner a {
+  color: var(--teal-deep);
+  font-weight: 600;
+}
+
+/* ── Buyurtma oynasi (Modal `body` ga chiziladi — `.shop-modal`) ─────────── */
+.shop-modal .ant-modal-content {
+  border-radius: 20px;
+  padding: 26px 28px 24px;
+}
+
+.shop-modal .ant-modal-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.shop-order-product {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 8px 0 22px;
+  padding: 12px;
+  border: 1px solid #dceae7;
+  border-radius: 16px;
+  background: #f4f9f8;
+}
+
+.shop-order-product .shop-image.is-thumb {
+  flex: 0 0 auto;
+  width: 150px;
+  border-radius: 12px;
+  background: #e6e7eb;
+}
+
+.shop-order-product strong {
+  display: block;
+  color: #0c2b29;
+  font-size: 1.05rem;
+}
+
+.shop-order-product span {
+  display: block;
+  margin: 2px 0 10px;
+  color: #7c918e;
+  font-size: 0.86rem;
+}
+
+.shop-order-product .shop-colors span {
+  margin: 0;
+  color: inherit;
+}
+
+.shop-modal .shop-color {
+  min-height: 34px;
+  padding: 0 12px 0 6px;
+  border: 1px solid #c3ddd8;
+  border-radius: 999px;
+  background: #fff;
+  color: #45605d;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.shop-modal .shop-color.is-active {
+  border-color: #119488;
+  box-shadow: 0 0 0 3px rgba(17, 148, 136, 0.16);
+  color: #0c2b29;
+}
+
+.shop-modal .shop-color-dot {
+  width: 20px;
+  height: 20px;
+  border: 1px solid rgba(12, 43, 41, 0.18);
+  border-radius: 50%;
+}
+
+.shop-form-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px;
+  gap: 12px;
+}
+
+.shop-hp {
+  position: absolute !important;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.shop-order-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 4px 0 16px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #eaf4f2;
+  color: #45605d;
+  font-weight: 600;
+}
+
+.shop-order-total b {
+  color: #0c2b29;
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.shop-order-error {
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border: 1px solid #f5c2bd;
+  border-radius: 12px;
+  background: #fce9e7;
+  color: #b3372d;
+  font-size: 0.9rem;
+}
+
+/* Modal `.landing-page-shell` dan tashqarida — tugma uslubi shu yerda */
+.shop-modal .landing-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 0 26px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+  background: linear-gradient(135deg, #10c9b6 0%, #0e8c81 48%, #2f83e5 100%);
+  color: #fff;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 700;
+  box-shadow: 0 18px 42px -18px rgba(17, 148, 136, 0.55);
+}
+
+.shop-modal .landing-btn:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.shop-order-submit {
+  width: 100%;
+}
+
+.shop-order-note {
+  margin: 12px 0 0;
+  color: #7c918e;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.shop-done {
+  padding: 12px 4px 4px;
+  text-align: center;
+}
+
+.shop-done-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #dcf0ed;
+  color: #0b6b62;
+  font-size: 1.9rem;
+}
+
+.shop-done h3 {
+  margin: 18px 0 0;
+  color: #0c2b29;
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.shop-done-number {
+  margin: 8px 0 0;
+  color: #45605d;
+}
+
+.shop-done p:not(.shop-done-number) {
+  margin: 12px auto 22px;
+  max-width: 400px;
+  color: #45605d;
+  line-height: 1.6;
+}
+
+/* ── Moslashuv ──────────────────────────────────────────────────────────── */
+@media (max-width: 1080px) {
+  .shop-spotlight {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .shop-spotlight-media .shop-image {
+    min-height: 0;
+    aspect-ratio: 1756 / 895;
+  }
+
+  .shop-ports {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .shop-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .landing-container {
+    width: calc(100% - 32px);
+  }
+
+  .shop-header-inner {
+    gap: 12px;
+    height: 64px;
+  }
+
+  .shop-header-links a span,
+  .shop-header-tag {
+    display: none;
+  }
+
+  .shop-hero {
+    padding: 36px 0 56px;
+  }
+
+  .shop-hero-head {
+    margin-bottom: 26px;
+  }
+
+  .shop-hero-head p {
+    font-size: 1rem;
+  }
+
+  .shop-spotlight-info {
+    padding: 24px 20px 22px;
+  }
+
+  .shop-spotlight-info h2 {
+    font-size: 1.6rem;
+  }
+
+  .shop-spotlight-price b {
+    font-size: 2.1rem;
+  }
+
+  .shop-ports,
+  .shop-steps,
+  .shop-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .shop-section {
+    padding: 56px 0;
+  }
+
+  .shop-modal .ant-modal-content {
+    padding: 20px 18px;
+  }
+
+  .shop-order-product {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .shop-order-product .shop-image.is-thumb {
+    width: 100%;
+  }
+}

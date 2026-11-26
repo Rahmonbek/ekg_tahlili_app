@@ -67,6 +67,8 @@ namespace EkgAnalyzerApi.Data
         public DbSet<ClickTransaction> ClickTransactions { get; set; }
         public DbSet<BillingTransaction> BillingTransactions { get; set; }
         public DbSet<BillingUsage> BillingUsages { get; set; }
+        // Online do'kon buyurtmalari (migratsiya `20261126100000_ShopOrders`)
+        public DbSet<ShopOrder> ShopOrders { get; set; }
 
         public DbSet<VideoCallSession> VideoCallSessions { get; set; }
         public DbSet<VideoConference> VideoConferences { get; set; }

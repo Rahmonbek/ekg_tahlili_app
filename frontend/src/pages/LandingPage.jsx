@@ -36,6 +36,7 @@ import {
 import { FaHospital, FaMicroscope } from 'react-icons/fa';
 import { FaGaugeHigh, FaHeartPulse } from 'react-icons/fa6';
 import { billing_plans_public } from '../host/requests/BillingRequest';
+import shopAdapter from '../images/shop/adapter-white.webp';
 
 const navLinks = [
   { label: 'Platforma', href: '#top' },
@@ -43,6 +44,7 @@ const navLinks = [
   { label: 'Konsultatsiya', href: '#konsultatsiya' },
   { label: 'Statistika', href: '#statistika' },
   { label: 'Tariflar', href: '#tariflar' },
+  { label: "Do'kon", href: '/shop', route: true },
   { label: "Bog'lanish", href: '#footer' },
 ];
 
@@ -460,7 +462,7 @@ function Navbar() {
       { rootMargin: '-45% 0px -45% 0px' }
     );
 
-    navLinks.forEach((link) => {
+    navLinks.filter((link) => !link.route).forEach((link) => {
       const id = link.href.replace('#', '');
       const section = document.getElementById(id);
       if (section) {
@@ -490,7 +492,9 @@ function Navbar() {
           </a>
 
           <nav className="landing-links">
-            {navLinks.map((link) => (
+            {navLinks.map((link) => (link.route ? (
+              <Link key={link.href} to={link.href}>{link.label}</Link>
+            ) : (
               <a
                 key={link.href}
                 className={active === link.href ? 'is-active' : ''}
@@ -498,7 +502,7 @@ function Navbar() {
               >
                 {link.label}
               </a>
-            ))}
+            )))}
           </nav>
 
           <div className="landing-nav-actions">
@@ -529,12 +533,17 @@ function Navbar() {
         >
           <Icon name="close" />
         </button>
-        {navLinks.map((link) => (
+        {navLinks.map((link) => (link.route ? (
+          <Link key={link.href} to={link.href} onClick={() => setOpen(false)}>
+            <span>{link.label}</span>
+            <Icon name="external" />
+          </Link>
+        ) : (
           <a key={link.href} href={link.href} onClick={() => setOpen(false)}>
             <span>{link.label}</span>
             <Icon name="external" />
           </a>
-        ))}
+        )))}
         <Link className="landing-btn landing-btn-outline" to="/login" onClick={() => setOpen(false)}>
           Kirish
         </Link>
@@ -1406,6 +1415,39 @@ function Pricing() {
   );
 }
 
+function ShopTeaser() {
+  return (
+    <section className="landing-section landing-shop-teaser" id="dokon">
+      <div className="landing-container">
+        <div className="landing-shop-card reveal">
+          <div className="landing-shop-copy">
+            <span className="landing-eyebrow">Yangi · NMED do‘kon</span>
+            <h2>
+              Apparatingizni platformaga <span className="landing-gradient-text">to‘g‘ridan-to‘g‘ri</span> ulang
+            </h2>
+            <p>
+              NMED Adapter EKG, Holter va SMAD apparatlariga ulanadi va natijani qo‘lda yuklamasdan
+              bemor kartasiga yuboradi. Adapter bilan to‘plamdagi apparatlar ham tez orada sotuvda.
+            </p>
+            <div className="landing-shop-meta">
+              <div>
+                <b>439 999</b>
+                <span>so‘m · adapter</span>
+              </div>
+              <Link className="landing-btn landing-btn-primary" to="/shop">
+                Do‘konga o‘tish <Icon name="arrowRight" />
+              </Link>
+            </div>
+          </div>
+          <div className="landing-shop-media">
+            <img src={shopAdapter} alt="NMED Adapter" loading="lazy" />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function Faq() {
   const [open, setOpen] = useState(0);
 
@@ -1474,6 +1516,7 @@ function Footer() {
               <a href="#konsultatsiya">Online konsultatsiya</a>
               <a href="#statistika">Statistika</a>
               <a href="#tariflar">Tariflar</a>
+              <Link to="/shop">Do‘kon</Link>
             </div>
 
             <div>
@@ -1543,6 +1586,7 @@ export default function LandingPage() {
       <Testimonials />
       <Blog />
       <Pricing />
+      <ShopTeaser />
       <Faq />
       <Footer />
       <BackToTop />

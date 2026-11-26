@@ -2548,3 +2548,93 @@
     transition: none !important;
   }
 }
+
+/* ── Do'kon (NMED Adapter) e'loni — `/shop` sahifasiga yo'llaydi ─────────── */
+.landing-shop-teaser {
+  padding-top: calc(var(--section-pad) * 0.7);
+  padding-bottom: calc(var(--section-pad) * 0.4);
+}
+
+.landing-shop-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+}
+
+.landing-shop-copy {
+  padding: 48px 44px;
+}
+
+.landing-shop-copy h2 {
+  margin: 16px 0 0;
+  font-size: clamp(1.7rem, 2.6vw, 2.35rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.landing-shop-copy p {
+  margin: 16px 0 0;
+  color: var(--ink-soft);
+  line-height: 1.7;
+}
+
+.landing-shop-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 28px;
+  margin-top: 28px;
+}
+
+.landing-shop-meta b {
+  display: block;
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.landing-shop-meta span {
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.landing-shop-meta .landing-btn {
+  min-height: 50px;
+  padding: 0 24px;
+}
+
+.landing-shop-media {
+  min-height: 300px;
+  background: #e6e7eb;
+}
+
+.landing-shop-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (max-width: 900px) {
+  .landing-shop-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .landing-shop-media {
+    order: -1;
+    min-height: 0;
+    aspect-ratio: 1756 / 895;
+  }
+
+  .landing-shop-copy {
+    padding: 28px 22px 30px;
+  }
+}

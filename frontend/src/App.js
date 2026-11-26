@@ -18,6 +18,7 @@ import useConsultationSignalR from './hooks/useConsultationSignalR'
 import useAnalysisSignalR from './hooks/useAnalysisSignalR'
 import IncomingCallModal from './components/video/IncomingCallModal'
 import ConsultationVerificationPage from './pages/ConsultationVerificationPage'
+import ShopPage from './pages/shop/ShopPage'
 
 export default function App() {
   const {
@@ -41,7 +42,9 @@ export default function App() {
   const location = useLocation()
   // QR kod orqali ochiladigan ommaviy tasdiqlash sahifasi: /verify/{token}
   const isPublicVerify = location.pathname.startsWith('/verify/')
-  const publicPaths = ['/', '/login', '/register', '/reset-password']
+  // Online do'kon — tizimga kirgan-kirmaganidan qat'i nazar bir xil ochiladi
+  const isShop = location.pathname === '/shop'
+  const publicPaths = ['/', '/login', '/register', '/reset-password', '/shop']
   const isPublicPath = publicPaths.includes(location.pathname)
 
   // Boshlang'ich yuklanish: faqat user yuklanmagan bo'lsa fetch qilish
@@ -165,7 +168,9 @@ export default function App() {
     <>
       {first_load && (
         <div className="main_app">
-          {isPublicVerify ? <ConsultationVerificationPage /> : user_id == null ? <Auth /> : <Main />}
+          {isPublicVerify ? <ConsultationVerificationPage />
+            : isShop ? <ShopPage />
+            : user_id == null ? <Auth /> : <Main />}
           {loader ? <Loader /> : <></>}
         </div>
       )}
