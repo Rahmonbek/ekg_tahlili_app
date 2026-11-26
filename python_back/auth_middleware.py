@@ -9,16 +9,37 @@ Foydalanish:
     async def analyze(user=Depends(verify_token), ...):
         # user — JWT payload (user_id, role va h.k.)
 """
+import hmac
+
 import jwt
 from fastapi import Header, HTTPException, Depends
-from config import JWT_SECRET, JWT_ALGORITHM
+from config import JWT_SECRET, JWT_ALGORITHM, PROXY_SHARED_KEY
 
 
-async def verify_token(authorization: str = Header(None)):
+def _require_proxy(proxy_key):
+    """
+    So'rov .NET proksi orqali kelganini tekshiradi (`PROXY_SHARED_KEY` berilgan bo'lsa).
+
+    Token foydalanuvchiniki bo'lgani uchun uning o'zi yetarli emas: Python API
+    tashqaridan ochiq bo'lsa, xodim shu token bilan .NET dagi tekshiruvlarni
+    (tarif limiti, klinika va xodimni tokendan olish) chetlab o'ta olardi.
+    """
+    if not PROXY_SHARED_KEY:
+        return
+    if not proxy_key or not hmac.compare_digest(proxy_key.encode(), PROXY_SHARED_KEY.encode()):
+        raise HTTPException(
+            status_code=403,
+            detail="Bu xizmatga faqat platforma API si orqali murojaat qilinadi."
+        )
+
+
+async def verify_token(authorization: str = Header(None), x_nmed_proxy_key: str = Header(None)):
     """
     Authorization header dan Bearer token ni tekshiradi.
     JWT_SECRET sozlanmagan bo'lsa — C5 talabiga ko'ra xatolik chiqariladi.
     """
+    _require_proxy(x_nmed_proxy_key)
+
     # C5 talabi: JWT_SECRET bo'lmasa silent bypass taqiqlangan
     if not JWT_SECRET:
         raise HTTPException(

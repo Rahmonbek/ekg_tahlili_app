@@ -472,6 +472,14 @@ public class SuperAdminService
             throw SuperAdminException.Conflict(
                 "Klinikada tahlillar bor — tibbiy ma'lumot yo'qolmasligi uchun o'chirilmaydi. Klinikani faolsizlantiring.");
 
+        // Moliyaviy tarix (to'lovlar, balans harakatlari) klinika bilan birga
+        // kaskad o'chib ketmasligi kerak — hisob-kitobda iz qolmasdi.
+        var hasPayments = await _db.BillingTransactions.AnyAsync(t => t.ClinicId == id)
+            || await _db.BillingOrders.AnyAsync(o => o.ClinicId == id && o.Status == BillingOrderStatus.Paid);
+        if (hasPayments)
+            throw SuperAdminException.Conflict(
+                "Klinikada to'lovlar tarixi bor — o'chirilmaydi. Klinikani faolsizlantiring.");
+
         await using var tx = await _db.Database.BeginTransactionAsync();
         try
         {

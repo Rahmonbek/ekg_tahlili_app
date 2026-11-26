@@ -21,6 +21,7 @@ const SUPERADMIN_ROUTES = [
     { path: '/sa/analyses', icon: <FileSearchOutlined />, title: 'sa_analyses', tools: 'sa/analyses', role_id: [1], unread_key: null, requires_active: false },
     { path: '/sa/dictionaries', icon: <BookOutlined />, title: 'sa_dictionaries', tools: 'sa/dictionaries', role_id: [1], unread_key: null, requires_active: false },
     { path: '/sa/ai-usage', icon: <RobotOutlined />, title: 'sa_ai_usage', tools: 'sa/ai-usage', role_id: [1], unread_key: null, requires_active: false },
+    { path: '/sa/billing', icon: <IoIosCard />, title: 'sa_billing', tools: 'sa/billing', role_id: [1], unread_key: null, requires_active: false },
 ];
 // Yon paneldagi nomlar ATAYLAB alohida kalitlarda (`nav_*`).
 // `analyse_ecg` kabi kalitlar sahifa sarlavhalarida, teglarda va jadval
@@ -115,14 +116,17 @@ export const routers = [
         unread_key: null,
         requires_active: true
     },
-    // {
-    //     path:'/billings',
-    //     icon:<IoIosCard />,
-    //     title:"billings",
-    //     tools:"billings",
-    //     role_id:[2, 3],
-    //     requires_active: false
-    // },
+    {
+        // Tarif va to'lovlar: joriy tarif, limit sarfi, kredit balansi, CLICK.
+        // Shifoxona faollashtirilmagan bo'lsa ham ochiq — to'lov shu yerdan qilinadi.
+        path: '/billing',
+        icon: <IoIosCard />,
+        title: "nav_billing",
+        tools: "billing",
+        role_id: [2, 3],
+        unread_key: null,
+        requires_active: false
+    },
     
 
     // Klinika laboratoriya statistikasi + klinik qoidalar asosidagi xavf signallari

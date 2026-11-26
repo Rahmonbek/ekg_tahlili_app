@@ -23,6 +23,7 @@ import {
 import { useAnalyzerPage } from '../../../components/analyzer/useAnalyzerPage';
 
 import { analyzeLabFile } from '../../../host/LabService';
+import { ensureCanAnalyze } from '../../../host/requests/BillingRequest';
 import { useBackgroundAnalysis } from '../../../hooks/useBackgroundAnalysis';
 import { get_lab_analyses_by_patcient_id } from '../../../host/requests/LabAnalyseRequest';
 import { dangerAlert } from '../../../tools/Alerts';
@@ -56,8 +57,11 @@ export default function LabAnalyzer() {
     const { checkReady } = patient;
     useDocumentTitle(t('create_new_lab_analyse', { defaultValue: 'Yangi laboratoriya tahlili' }));
 
-    const handleSubmit = useCallback(() => {
+    const handleSubmit = useCallback(async () => {
         if (state.files.length === 0) return dangerAlert(t('select_file_error'));
+        // Tarif/limit tekshiruvi forma tozalanishidan OLDIN (aks holda 402 da
+        // kiritilgan ma'lumot yo'qolardi)
+        if (!(await ensureCanAnalyze())) return;
 
         // Barcha tanlangan fayllar `file` maydonida — bitta tahlil
         const formData = page.buildFormData();

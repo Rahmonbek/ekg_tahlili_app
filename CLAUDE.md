@@ -332,6 +332,80 @@ klinika `users.clinic_id` dan, boshqa klinika ko'rinmaydi).
   `PdfReportService.Discharge.cs` (shapkada faqat klinika, hujjat raqami
   = ИБ raqami, ixtiyoriy «bemor uchun tavsiyalar» sahifasi).
 
+**Tariflar va to'lov** (2026-11-26, migratsiya `20261126000000_Billing`;
+`Services/Billing/BillingService.cs` — qoidalar shu faylning boshida).
+Klinika tarifni BIR OYGA yoqadi; tariflar faqat oylik AI tahlillar limiti
+bilan farq qiladi (`billing_plans`: Starter 1000 / 1.2 mln, Standard 3000 /
+3.5 mln, Pro 7000 / 8.2 mln, Business 15000 / 17.8 mln, Unlimited / 35 mln —
+SuperAdmin o'zgartiradi, landing ham shu jadvaldan o'qiydi).
+
+* **Birlik** — AI ga yuborilgan bitta tahlil: EKG/Holter/SMAD, laboratoriya
+  (fayllar sonidan qat'i nazar BITTA), kompleks AI (`reused` emas),
+  parazitologiya. Bepul: AI siz saqlash, tarjima, PDF, AVTOMATIK kompleks.
+* **Limit tugasa** — balansdan (kreditdan) har bir tahlil uchun tarifning
+  `overage_price` (1 500 so'm) yechiladi; balans ham yetmasa **402**
+  (`BILLING_NO_PLAN | BILLING_EXPIRED | BILLING_LIMIT`). Kredit faqat FAOL
+  tarif bilan ishlaydi. Balans muddatsiz. Mavjud natijalarni ko'rish hech
+  qachon bloklanmaydi.
+* **Qayta yuborish**: FAQAT xato bilan tugagan (status -1) va avval
+  hisoblangan (`billing_usage` yozuvi bor) tahlil uchun bepul. Jarayondagi
+  (0/1) yoki tayyor (2) tahlilni qayta yuborish, fayl almashtirish — yangi
+  birlik (aks holda "yukla → darhol faylni almashtir" bilan bitta birlikka
+  ikki AI chaqiruvi olinardi). Kompleksda "retry" yo'q: xato yozuv o'rniga
+  yaratilgan yangisiga eski hisob KO'CHADI (`BeginReplacementAsync`).
+* **Ulash nuqtasi**: `AnalysisUploadGuard.BeginBillingAsync` → `BillingScope`
+  (`await using`); tahlil yaratilgandagina `Confirm(id)`, aks holda band
+  qilingan limit/pul qaytadi (yaratilmagan tahlilning `billing_usage` yozuvi
+  o'chiriladi). Yangi AI endpoint qo'shsangiz — shu chaqiruvni ham qo'shing.
+  Sarf va balans FAQAT atomar `ExecuteUpdate ... WHERE shart` bilan o'zgaradi
+  (poyga holatida limitdan oshmaydi). Qayta yuborishda AI javobi vaqtida
+  kelmasa (timeout) birlik saqlanadi (`KeepUnitOnTimeout`) — tahlil fonda
+  davom etadi. `Enforced=false` da hisob-kitob xatosi yuklashni to'xtatmaydi.
+  Frontend: yuklash formalari yuborishdan OLDIN `ensureCanAnalyze()` ni
+  chaqiradi — forma fonda yuborilgach tozalanadi, 402 da ma'lumot yo'qolardi.
+* **Tarif almashtirish** — darhol, yangi bir oylik davr. Qimmatroq tarifga:
+  chegirma = to'langan qiymat × min(qolgan vaqt, qolgan limit ulushi),
+  1000 so'mgacha pastga. Shu/arzon tarifda chegirma yo'q (qolgani kuyadi).
+  CLICK buyurtmasida summa muzlatilgan, lekin to'lov kelganda chegirma
+  HOZIRGI obuna va sarf bo'yicha qayta hisoblanadi (`ApplyPaidOrderAsync`):
+  to'langan summa yetmasa (eski tarif limiti shu orada ishlatilgan, tarif
+  narxi oshgan, sotuvdan olingan) tarif YOQILMAYDI — pul balansda qoladi.
+* **`Billing:Enforced`** (standart `false`) — o'chiq bo'lsa hech kim
+  bloklanmaydi, sarf faqat faol tarifda sanaladi. Yoqilganda obunasi
+  bo'lmagan klinikaga birinchi murojaatda sinov davri ochiladi
+  (`TrialDays` 14, `TrialAnalyses` 50; 0 — o'chiq).
+  `clinic_billing_accounts.is_exempt` — klinika to'lovdan ozod.
+* **CLICK** (`Services/Click/`, `nmed_consultation` dagi "Advanced Shop"
+  protokoli ko'chirilgan): hisob maydoni — BUYURTMA RAQAMI
+  (`billing_orders.id`, 100001 dan), summa buyurtmada muzlatilgan.
+  `api/payments/click/{getinfo|prepare|complete}` (JWT yo'q, doim HTTP 200).
+  Pul `Complete` da balansga tushadi (`topup`), tarif buyurtmasi bo'lsa shu
+  zahoti yechilib tarif yoqiladi (`plan_purchase`). Bu loyiha uchun CLICK
+  kabinetida ALOHIDA servis kerak. `Click:VerifySignature` yoki
+  `Click:AllowedIps` — kamida bittasi SHART: ikkalasi ham bo'lmasa
+  Prepare/Complete RAD ETILADI va to'lov tugmasi o'chiq turadi
+  (`ClickOptions.AcceptsPayments`; faqat sinov uchun `Click:AllowUnsecured`).
+  IP nginx ortida `X-Forwarded-For` ning OXIRGI qiymatidan olinadi (faqat
+  ulanish 127.0.0.1 dan kelsa). Bitta `click_paydoc_id` faqat bir marta
+  tasdiqlanadi (qisman unikal indeks). Kalitlar faqat muhit o'zgaruvchisida
+  (`.env.production.example`).
+* **Python ni chetlab o'tish**: Python API tashqaridan ochiq
+  (`analyse.nmed.uz`, `DEPLOY_LINUX.md`) va foydalanuvchi tokenini qabul
+  qiladi — limit esa faqat .NET da tekshiriladi. Shuning uchun umumiy kalit:
+  .NET `PythonApi:ProxyKey` → sarlavha `X-Nmed-Proxy-Key`, Python
+  `PROXY_SHARED_KEY` (`auth_middleware._require_proxy`). Kalit berilsa
+  Python faqat .NET orqali kelgan so'rovni qabul qiladi; bo'sh bo'lsa
+  tekshirilmaydi. To'lov majburiy qilinishidan OLDIN ikkala `.env` ga
+  bir xil qiymat qo'yilishi SHART.
+* To'lov tarixi bor klinika SuperAdmin tomonidan o'chirilmaydi (409).
+  `api/Med/analyze` (eski, to'g'ridan-to'g'ri OpenAI) 2026-11-26 gacha
+  tokensiz ochiq edi — endi faqat SuperAdmin.
+* **Sahifalar**: `/billing` (admin/direktor; `pages/cabinet/billing/`,
+  `bil-*`), `/sa/billing` (SuperAdmin: qo'lda tarif yoqish — bank
+  o'tkazmasi, balans tuzatish, ozod qilish, tariflarni tahrirlash),
+  landing `#tariflar`. 402 → `Api.js` hodisa tarqatadi →
+  `components/BillingLimitModal`; `BillingStrip` — limit tugayotgani haqida.
+
 **SuperAdmin kabineti** (rol 1, `tasks-superadmin.md`) — butun platformani
 kuzatish va boshqarish: panel, klinikalar, xodimlar, bemorlar, barcha 6 turdagi
 tahlillar, spravochniklar + lab katalogi, AI xarajati (`ai_usage`), audit, tizim holati.

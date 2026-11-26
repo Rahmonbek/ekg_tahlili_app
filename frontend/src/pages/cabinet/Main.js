@@ -65,6 +65,9 @@ import SaAnalyses from './superadmin/SaAnalyses'
 import SaDictionaries from './superadmin/SaDictionaries'
 import SaAiUsage from './superadmin/SaAiUsage'
 import ImpersonationBanner from './superadmin/ImpersonationBanner'
+import SaBilling from './superadmin/SaBilling'
+import Billing from './billing/Billing'
+import { BillingLimitModal, BillingStrip } from '../../components/BillingLimitModal'
 
 // ─── Rol asosida himoya ──────────────────────────────────────────────────────
 const ProtectedRoute = ({ allowedRoles, userRole, children }) => {
@@ -139,6 +142,8 @@ export default function Main() {
                     <TableScrollHint />
                     {/* SuperAdmin xodim sifatida kirgan bo'lsa — qaytish tugmasi */}
                     <ImpersonationBanner />
+                    {/* Tarif limiti tugayotgani yoki AI tahlil bloklangani haqida */}
+                    <BillingStrip />
 
                     <Routes>
                         {/* ── Bosh sahifa va Dashboard ───────────────────────── */}
@@ -168,6 +173,12 @@ export default function Main() {
                         <Route path="/doctor/create/:id" element={
                             <ProtectedRoute allowedRoles={[2, 3]} userRole={user.roleId}>
                                 <CreateUpdateDoctor />
+                            </ProtectedRoute>
+                        } />
+                        {/* ── Tarif va to'lovlar — Admin/Direktor ── */}
+                        <Route path="/billing" element={
+                            <ProtectedRoute allowedRoles={[2, 3]} userRole={user.roleId}>
+                                <Billing />
                             </ProtectedRoute>
                         } />
                         <Route path="/settings" element={
@@ -433,6 +444,7 @@ export default function Main() {
                             ['/sa/analyses', <SaAnalyses />],
                             ['/sa/dictionaries', <SaDictionaries />],
                             ['/sa/ai-usage', <SaAiUsage />],
+                            ['/sa/billing', <SaBilling />],
                         ].map(([path, element]) => (
                             <Route key={path} path={path} element={
                                 <ProtectedRoute allowedRoles={[1]} userRole={user.roleId}>{element}</ProtectedRoute>
@@ -453,6 +465,8 @@ export default function Main() {
                 </div> : <></>}
             </div>
             <AdminModal />
+            {/* AI tahlil 402 qaytarganda (tarif/limit) — sababini tushuntiruvchi oyna */}
+            <BillingLimitModal />
             </TourProvider>
         </div>
     )

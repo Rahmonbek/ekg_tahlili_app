@@ -24,6 +24,7 @@ import ParasitologyResult from './ParasitologyResult';
 import ParasitologyOldResult from './ParasitologyOldResult';
 import DateField from '../../../components/shared/DateField';
 import useDocumentTitle from '../../../tools/useDocumentTitle';
+import { ensureCanAnalyze } from '../../../host/requests/BillingRequest';
 
 export default function ParasitologyAnalyzer() {
     const { t } = useTranslation();
@@ -115,6 +116,9 @@ export default function ParasitologyAnalyzer() {
         } catch {
             return;
         }
+
+        // Tarif/limit tekshiruvi forma tozalanishidan OLDIN
+        if (!(await ensureCanAnalyze())) return;
 
         const formData = new FormData();
         formData.append('file', state.files[0]);

@@ -7,8 +7,15 @@ using iTextSharp.text.pdf;
 
 namespace EkgAnalyzerApi.Controllers
 {
+    /// <summary>
+    /// ESKI sinov endpointi (frontend ishlatmaydi): faylni to'g'ridan-to'g'ri
+    /// OpenAI ga yuboradi. 2026-11-26 gacha `[Authorize]` SIZ edi — manzilni
+    /// bilgan har kim tokensiz platforma kaliti hisobidan AI tahlil olardi
+    /// (tarif limitini ham chetlab). Endi faqat SuperAdmin.
+    /// </summary>
     [ApiController]
     [Route("api/[controller]")]
+    [Microsoft.AspNetCore.Authorization.Authorize(Policy = EkgAnalyzerApi.Constants.RoleConstants.PolicySuperAdmin)]
     public class MedController : ControllerBase
     {
         private readonly IHttpClientFactory _httpClientFactory;

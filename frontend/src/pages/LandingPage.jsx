@@ -35,12 +35,14 @@ import {
 } from 'react-icons/fi';
 import { FaHospital, FaMicroscope } from 'react-icons/fa';
 import { FaGaugeHigh, FaHeartPulse } from 'react-icons/fa6';
+import { billing_plans_public } from '../host/requests/BillingRequest';
 
 const navLinks = [
   { label: 'Platforma', href: '#top' },
   { label: 'Xizmatlar', href: '#xizmatlar' },
   { label: 'Konsultatsiya', href: '#konsultatsiya' },
   { label: 'Statistika', href: '#statistika' },
+  { label: 'Tariflar', href: '#tariflar' },
   { label: "Bog'lanish", href: '#footer' },
 ];
 
@@ -270,6 +272,14 @@ const faqs = [
   {
     q: "Ma'lumotlar xavfsizligi qanday ta'minlanadi?",
     a: "Shifrlash, audit, rolga asoslangan kirish va kuzatuv qatlamlari orqali bemor ma'lumotlari himoyalanadi.",
+  },
+  {
+    q: 'Tariflar bir-biridan nimasi bilan farq qiladi?',
+    a: "Faqat bir oyda AI ga yuboriladigan tahlillar soni bilan. Barcha modullar, cheksiz xodim va bemorlar har bir tarifda bir xil.",
+  },
+  {
+    q: "Oylik limit muddatidan oldin tugasa nima bo'ladi?",
+    a: "Ish to'xtamaydi: hisobingizni to'ldirasiz va har bir qo'shimcha tahlil uchun kreditdan belgilangan narx yechiladi. Yoki istalgan payt yuqoriroq tarifga o'tasiz — joriy tarifning foydalanilmagan qismi chegirma bo'ladi.",
   },
   {
     q: "Ro'yxatdan o'tish qancha vaqt oladi?",
@@ -1253,11 +1263,154 @@ function Blog() {
   );
 }
 
+// Tariflar API dan olinadi (`GET /api/billing/plans`, ochiq). Server javob
+// bermasa ham bo'lim bo'sh qolmasin — shu qiymatlar ko'rsatiladi
+// (migratsiya `20261126000000_Billing` dagi boshlang'ich tariflar bilan bir xil).
+const fallbackPlans = [
+  { id: 1, code: 'starter', name: 'Starter', price: 1200000, analysisLimit: 1000, overagePrice: 1500, isPopular: false },
+  { id: 2, code: 'standard', name: 'Standard', price: 3500000, analysisLimit: 3000, overagePrice: 1500, isPopular: true },
+  { id: 3, code: 'pro', name: 'Pro', price: 8200000, analysisLimit: 7000, overagePrice: 1500, isPopular: false },
+  { id: 4, code: 'business', name: 'Business', price: 17800000, analysisLimit: 15000, overagePrice: 1500, isPopular: false },
+  { id: 5, code: 'unlimited', name: 'Unlimited', price: 35000000, analysisLimit: null, overagePrice: 1500, isPopular: false },
+];
+
+const planAudience = {
+  starter: 'Kichik klinika va xususiy kabinetlar',
+  standard: "O'rta klinikalar va diagnostika markazlari",
+  pro: "Ko'p tarmoqli klinikalar",
+  business: 'Yirik shifoxonalar va laboratoriyalar',
+};
+
+const formatSum = (value) => Math.round(Number(value)).toLocaleString('ru-RU');
+
+function Pricing() {
+  const [plans, setPlans] = useState(fallbackPlans);
+
+  useEffect(() => {
+    let alive = true;
+    billing_plans_public()
+      .then((res) => {
+        if (alive && Array.isArray(res.data) && res.data.length > 0) {
+          setPlans(res.data);
+        }
+      })
+      .catch(() => {
+        // Server javob bermadi — zaxira tariflar ko'rsatilaveradi
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const limited = plans.filter((plan) => plan.analysisLimit != null);
+  const unlimited = plans.find((plan) => plan.analysisLimit == null);
+  const overagePrice = limited[0]?.overagePrice ?? 1500;
+
+  return (
+    <section className="landing-section landing-section-alt landing-pricing" id="tariflar">
+      <div className="landing-container">
+        <SectionHeader
+          eyebrow="Tariflar"
+          title="Klinikangiz hajmiga"
+          accent="mos tarif"
+          description="Tariflar faqat bir oylik AI tahlillar soni bilan farq qiladi. Barcha modullar, cheksiz xodim va bemorlar — har bir tarifda."
+        />
+
+        {/* `reveal` faqat doimiy elementda: kartochkalar API javobidan keyin
+            qayta chizilsa ham ko'rinmay qolmaydi */}
+        <div
+          className="landing-price-grid reveal"
+          data-delay="1"
+          style={{ '--price-cols': Math.min(Math.max(limited.length, 1), 4) }}
+        >
+          {limited.map((plan) => (
+            <article
+              key={plan.code ?? plan.id}
+              className={`landing-price-card ${plan.isPopular ? 'is-popular' : ''}`}
+            >
+              {plan.isPopular ? <span className="landing-price-badge">Eng ko‘p tanlanadi</span> : null}
+              <h3>{plan.name}</h3>
+              <p className="landing-price-audience">{planAudience[plan.code] ?? ''}</p>
+
+              <div className="landing-price-limit">
+                <strong>{formatSum(plan.analysisLimit)}</strong>
+                <span>AI tahlil / oy</span>
+              </div>
+
+              <div className="landing-price-amount">
+                <b>{formatSum(plan.price)}</b>
+                <span>so‘m / oy</span>
+              </div>
+
+              <ul>
+                <li><FiCheck /> EKG, Holter, SMAD, laboratoriya</li>
+                <li><FiCheck /> Kompleks AI xulosa va PDF hisobot</li>
+                <li><FiCheck /> Cheksiz xodim va bemor</li>
+                <li><FiCheck /> Limitdan keyin {formatSum(plan.overagePrice)} so‘m / tahlil</li>
+              </ul>
+
+              <Link
+                className={`landing-btn landing-btn-sm ${plan.isPopular ? 'landing-btn-primary' : 'landing-btn-outline'}`}
+                to="/register"
+              >
+                Tarifni tanlash <Icon name="arrowRight" />
+              </Link>
+            </article>
+          ))}
+        </div>
+
+        {unlimited ? (
+          <div className="landing-price-unlimited reveal" data-delay="2">
+            <div className="landing-price-unlimited-copy">
+              <span className="landing-price-unlimited-tag">Klinikalar tarmog‘i va yirik markazlar uchun</span>
+              <h3>{unlimited.name} — cheksiz AI tahlil</h3>
+              <p>Limit ham, qo‘shimcha to‘lov ham yo‘q: oy davomida istalgancha tahlil yuboring.</p>
+            </div>
+            <div className="landing-price-unlimited-side">
+              <div className="landing-price-unlimited-amount">
+                <b>{formatSum(unlimited.price)}</b>
+                <span>so‘m / oy</span>
+              </div>
+              <Link className="landing-btn landing-btn-white landing-btn-sm" to="/register">
+                Tarifni tanlash <Icon name="arrowRight" />
+              </Link>
+            </div>
+          </div>
+        ) : null}
+
+        <div className="landing-price-notes reveal" data-delay="3">
+          <div>
+            <span className="landing-icon-box"><Icon name="trend" /></span>
+            <div>
+              <strong>Limit tugasa ish to‘xtamaydi</strong>
+              <p>Hisobni to‘ldiring — har bir qo‘shimcha tahlil uchun kreditdan {formatSum(overagePrice)} so‘m yechiladi.</p>
+            </div>
+          </div>
+          <div>
+            <span className="landing-icon-box"><Icon name="shield" /></span>
+            <div>
+              <strong>To‘lov Click orqali</strong>
+              <p>Tarif va kredit kabinetning o‘zidan to‘lanadi va to‘lov tasdiqlanishi bilan yoqiladi.</p>
+            </div>
+          </div>
+          <div>
+            <span className="landing-icon-box"><Icon name="arrowUp" /></span>
+            <div>
+              <strong>Istalgan payt yuqori tarifga</strong>
+              <p>Joriy tarifning foydalanilmagan qismi yangi tarif narxidan chegirib tashlanadi.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function Faq() {
   const [open, setOpen] = useState(0);
 
   return (
-    <section className="landing-section landing-section-alt">
+    <section className="landing-section">
       <div className="landing-container landing-faq-wrap">
         <SectionHeader eyebrow="Savol-javob" title="Ko‘p so‘raladigan savollar" />
         <div className="landing-faq-list reveal">
@@ -1320,6 +1473,7 @@ function Footer() {
               <a href="#xizmatlar">Xizmatlar</a>
               <a href="#konsultatsiya">Online konsultatsiya</a>
               <a href="#statistika">Statistika</a>
+              <a href="#tariflar">Tariflar</a>
             </div>
 
             <div>
@@ -1388,6 +1542,7 @@ export default function LandingPage() {
       <Security />
       <Testimonials />
       <Blog />
+      <Pricing />
       <Faq />
       <Footer />
       <BackToTop />

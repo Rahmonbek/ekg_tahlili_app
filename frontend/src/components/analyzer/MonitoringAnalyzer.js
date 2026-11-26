@@ -23,6 +23,7 @@ import { analyzerTour } from '../../tools/tourSteps';
 import { usePageTour } from '../shared/TourProvider';
 import useDocumentTitle from '../../tools/useDocumentTitle';
 import { askDuplicate, withForce } from '../shared/duplicateUpload';
+import { ensureCanAnalyze } from '../../host/requests/BillingRequest';
 
 /**
  * @param {object} config
@@ -51,8 +52,11 @@ export default function MonitoringAnalyzer({ config }) {
     const text = config.text;
     useDocumentTitle(text.title);
 
-    const handleSubmit = useCallback(() => {
+    const handleSubmit = useCallback(async () => {
         if (state.files.length === 0) return dangerAlert(t('select_file_error'));
+        // Tarif/limit tekshiruvi forma tozalanishidan OLDIN (aks holda 402 da
+        // kiritilgan ma'lumot yo'qolardi)
+        if (!(await ensureCanAnalyze())) return;
 
         const formData = page.buildFormData();
         formData.append('main_doctor_id', mainDoctor.id);

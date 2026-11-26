@@ -2,6 +2,7 @@ import axios from "axios";
 import Cookies from "js-cookie";
 import { handleApiError } from "../tools/notify";
 import { LOGIN_PATH, TOKEN_COOKIE } from "./Host";
+import { BILLING_REQUIRED_EVENT } from "../pages/cabinet/billing/billingCommon";
 
 export const api = process.env.REACT_APP_API_URL || "http://localhost:5000/api";
 
@@ -96,6 +97,13 @@ axiosInstance.interceptors.response.use(
             // Yo'naltirildi — sahifa qayta yuklanmoqda, toast ko'rsatishning
             // ma'nosi yo'q (u ekranga chiqib ulgurmaydi, faqat miltillaydi)
             if (redirectToLogin("expired")) return Promise.reject(error);
+        }
+
+        // 402 — tarif yo'q/muddati tugagan yoki limit va kredit tugagan. Qizil
+        // toast o'rniga sababini tushuntiruvchi oyna (`BillingLimitModal`).
+        if (error.response?.status === 402) {
+            window.dispatchEvent(new CustomEvent(BILLING_REQUIRED_EVENT, { detail: error.response.data }));
+            return Promise.reject(error);
         }
 
         // Takroriy fayl — bu xatolik emas, savol. Uni chaqiruvchi kod

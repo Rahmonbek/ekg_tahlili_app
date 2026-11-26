@@ -54,10 +54,16 @@ public class ParasitologyAnalyseController : ControllerBase
         dto.ClinicId = clinicId.Value;
         dto.CreatedDoctorId = doctorId.Value;
 
+        // Tarif limiti yoki kredit (tugagan bo'lsa 402)
+        var billing = await AnalysisUploadGuard.BeginBillingAsync(HttpContext, "parasitology");
+        if (billing.Blocked != null) return billing.Blocked;
+        await using var billingScope = billing.Scope;
+
         try
         {
             var result = await _service.SaveAndAnalyzeAsync(file, dto, token);
             _progressTracker.Track(int.Parse(userIdClaim.Value), "parasitology", result.Id);
+            billingScope.Confirm(result.Id);
             return Ok(result);
         }
         catch (Exception ex)
@@ -107,12 +113,18 @@ public class ParasitologyAnalyseController : ControllerBase
 
         var token = Request.Headers["Authorization"].ToString().Replace("Bearer ", "");
 
+        // AI siz saqlangan yozuvni AI ga yuborish: avval hisoblangan bo'lsa bepul
+        var billing = await AnalysisUploadGuard.BeginBillingAsync(HttpContext, "parasitology", id, isFailed: true);
+        if (billing.Blocked != null) return billing.Blocked;
+        await using var billingScope = billing.Scope;
+
         try
         {
             var result = await _service.SendToAiAsync(id, token);
             if (result == null)
                 return StatusCode(500, new { message = "Fayl topilmadi yoki qayta yuborish imkonsiz" });
             _progressTracker.Track(int.Parse(userIdClaim.Value), "parasitology", result.Id);
+            billingScope.Confirm(result.Id);
             return Ok(result);
         }
         catch (Exception ex)

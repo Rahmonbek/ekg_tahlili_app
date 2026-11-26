@@ -72,6 +72,25 @@ public class CombinedAnalysisController : ControllerBase
         if (result.Reused)
             return Ok(new { combined_id = entity.Id, status = entity.Status, reused = true });
 
+        // Tarif limiti yoki kredit — yozuv yaratilgandan KEYIN: tayyor xulosa
+        // (`reused`) bepul va limiti tugagan klinikaga ham qaytarilishi kerak,
+        // noto'g'ri so'rov esa limitni band qilib-bo'shatib yurmasin.
+        //
+        // Kompleksda "retry" yo'q: xato bilan tugagan xulosa o'rniga YANGI yozuv
+        // yaratiladi. Aynan shu to'plamning xato yozuvi hisoblangan bo'lsa, uning
+        // hisobi yangisiga ko'chadi (qayta yuborish bepul).
+        var failedTwins = await _service.GetFailedTwinIdsAsync(entity);
+        var billing = await AnalysisUploadGuard.BeginBillingReplacementAsync(
+            HttpContext, "combined", entity.Id, failedTwins);
+        if (billing.Blocked != null)
+        {
+            // AI ga yuborilmaydigan `status = 0` yozuv qolmasin: u takror
+            // tekshiruvida shu to'plamni "navbatda" deb band qilib turardi.
+            await _service.DeleteAsync(entity.Id);
+            return billing.Blocked;
+        }
+        await using var billingScope = billing.Scope;
+
         var token = Request.Headers["Authorization"].ToString().Replace("Bearer ", "");
         try
         {
@@ -90,6 +109,7 @@ public class CombinedAnalysisController : ControllerBase
             }
 
             _progressTracker.Track(userId, "combined", entity.Id);
+            billingScope.Confirm(entity.Id);
             return Ok(new { combined_id = entity.Id, status = 1, reused = false });
         }
         catch (Exception ex)

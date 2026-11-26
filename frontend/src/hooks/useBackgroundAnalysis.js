@@ -45,6 +45,12 @@ export const useBackgroundAnalysis = () => {
                     onDuplicate(err);
                     return;
                 }
+                // 402 — tarif/limit: sababini `BillingLimitModal` tushuntiradi,
+                // "xatolik" belgisi bilan chalg'itilmaydi
+                if (err?.response?.status === 402) {
+                    removePendingAnalysis(key);
+                    return;
+                }
                 const errorMsg = extractApiError(err, 'Xatolik yuz berdi');
                 updatePendingAnalysis(key, { status: 'error', errorMsg });
                 setTimeout(() => removePendingAnalysis(key), 8000);

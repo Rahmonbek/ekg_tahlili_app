@@ -59,12 +59,19 @@ public class HolterAnalyseController : ControllerBase
         var identity = await AnalysisUploadGuard.GetIdentityOverridesAsync(_currentUser);
         if (identity == null) return AnalysisUploadGuard.IdentityForbidden();
 
+        // Tarif limiti yoki kredit: tugagan bo'lsa 402 (band qilingan birlik tahlil
+        // yaratilmasa `billingScope` yopilganda qaytariladi)
+        var billing = await AnalysisUploadGuard.BeginBillingAsync(HttpContext, "holter");
+        if (billing.Blocked != null) return billing.Blocked;
+        await using var billingScope = billing.Scope;
+
         try
         {
             var response = await _proxyService.ProxyMultipartAsync("/holter/analyze", Request, token, identity);
             var result = await ProxyHttpResponseMapper.ToContentResultAsync(response);
             if (response.IsSuccessStatusCode && !string.IsNullOrWhiteSpace(result.Content))
                 TrackAnalysisProgress(result.Content, "holter", "holter_id");
+            billingScope.Confirm(response.IsSuccessStatusCode ? ExtractInt(result.Content ?? "", "holter_id") : null);
             return result;
         }
         catch (Exception ex) when (AnalysisUploadGuard.IsRequestTooLarge(ex))
@@ -272,12 +279,20 @@ public class HolterAnalyseController : ControllerBase
         if (!belongsToClinic)
             return NotFound(new { message = "Tahlil topilmadi yoki ruxsat yo'q" });
 
+        // Qayta AI ga yuborish: FAQAT xato bilan tugagan (-1) va avval hisoblangan
+        // tahlil uchun bepul; aks holda yangi birlik (limit yoki kredit, bo'lmasa 402)
+        var isFailed = await _context.HolterAnalyses.AnyAsync(a => a.Id == analysisId && a.Status == -1);
+        var billing = await AnalysisUploadGuard.BeginBillingAsync(HttpContext, "holter", analysisId, isFailed);
+        if (billing.Blocked != null) return billing.Blocked;
+        await using var billingScope = billing.Scope;
+
         try
         {
             var response = await _proxyService.ProxyMultipartAsync("/holter/replace-file", Request, token);
             var result = await ProxyHttpResponseMapper.ToContentResultAsync(response);
             if (response.IsSuccessStatusCode && !string.IsNullOrWhiteSpace(result.Content))
                 TrackAnalysisProgress(result.Content, "holter", "holter_id");
+            if (response.IsSuccessStatusCode) billingScope.Confirm(analysisId);
             return result;
         }
         catch (Exception ex) when (AnalysisUploadGuard.IsRequestTooLarge(ex))
@@ -287,6 +302,7 @@ public class HolterAnalyseController : ControllerBase
         }
         catch (Exception ex)
         {
+            AnalysisUploadGuard.KeepUnitOnTimeout(ex, billingScope, analysisId);
             _logger.LogError(ex, "Holter replace-file: AI xizmatiga proksi bajarilmadi, id={Id}", analysisId);
             return StatusCode(502, new { message = "AI tahlil xizmati bilan bog'lanib bo'lmadi" });
         }
@@ -318,16 +334,25 @@ public class HolterAnalyseController : ControllerBase
         if (!belongsToClinic)
             return NotFound(new { message = "Tahlil topilmadi yoki ruxsat yo'q" });
 
+        // Qayta AI ga yuborish: FAQAT xato bilan tugagan (-1) va avval hisoblangan
+        // tahlil uchun bepul; aks holda yangi birlik (limit yoki kredit, bo'lmasa 402)
+        var isFailed = await _context.HolterAnalyses.AnyAsync(a => a.Id == analysisId && a.Status == -1);
+        var billing = await AnalysisUploadGuard.BeginBillingAsync(HttpContext, "holter", analysisId, isFailed);
+        if (billing.Blocked != null) return billing.Blocked;
+        await using var billingScope = billing.Scope;
+
         try
         {
             var response = await _proxyService.ProxyMultipartAsync("/holter/retry", Request, token);
             var result = await ProxyHttpResponseMapper.ToContentResultAsync(response);
             if (response.IsSuccessStatusCode && !string.IsNullOrWhiteSpace(result.Content))
                 TrackAnalysisProgress(result.Content, "holter", "holter_id");
+            if (response.IsSuccessStatusCode) billingScope.Confirm(analysisId);
             return result;
         }
         catch (Exception ex)
         {
+            AnalysisUploadGuard.KeepUnitOnTimeout(ex, billingScope, analysisId);
             _logger.LogError(ex, "Holter retry: AI xizmatiga proksi bajarilmadi, id={Id}", analysisId);
             return StatusCode(502, new { message = "AI tahlil xizmati bilan bog'lanib bo'lmadi" });
         }

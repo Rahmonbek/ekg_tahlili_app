@@ -1791,11 +1791,333 @@
 }
 
 .landing-faq-item.is-open .landing-faq-answer {
-  max-height: 220px;
+  /* Tariflar haqidagi uzunroq javob tor ekranda 220 px ga sig'masdi */
+  max-height: 360px;
 }
 
 .landing-faq-answer p {
   padding: 0 24px 22px;
+}
+
+/* ── Tariflar ─────────────────────────────────────────────────────────────
+   4 ta limitli tarif — kartochkalar qatori, cheksiz tarif — ostidagi keng
+   gradient blok (5 ta tor ustun o'rniga). Kartochkada eng katta element —
+   oylik tahlillar soni: tariflar aynan shu bilan farq qiladi. */
+.landing-price-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--price-cols, 4), minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+
+.landing-price-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 30px 24px 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease), border-color 0.35s var(--ease);
+}
+
+.landing-price-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-lg);
+}
+
+.landing-price-card.is-popular {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(180deg, #f1fbf9, var(--surface) 42%) padding-box,
+    var(--gradient-cta) border-box;
+  box-shadow: var(--shadow-lg);
+}
+
+.landing-price-badge {
+  position: absolute;
+  top: -14px;
+  left: 22px;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--gradient-brand);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 8px 18px -8px rgba(17, 148, 136, 0.7);
+}
+
+.landing-price-card h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.landing-price-audience {
+  min-height: 2.9em;
+  margin: 6px 0 0;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.landing-price-limit {
+  display: flex;
+  flex-direction: column;
+  margin-top: 20px;
+}
+
+.landing-price-limit strong {
+  background: var(--gradient-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: 2.75rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+
+.landing-price-limit span {
+  margin-top: 4px;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.landing-price-amount {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--line-strong);
+}
+
+.landing-price-amount b {
+  color: var(--ink);
+  font-size: 1.375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.landing-price-amount span {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+.landing-price-card ul {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 11px;
+  margin: 20px 0 26px;
+  padding: 0;
+  list-style: none;
+}
+
+.landing-price-card li {
+  display: flex;
+  gap: 10px;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.landing-price-card li svg {
+  flex: 0 0 auto;
+  margin-top: 3px;
+  color: var(--teal);
+}
+
+.landing-price-card .landing-btn {
+  width: 100%;
+}
+
+.landing-price-unlimited {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  overflow: hidden;
+  margin-top: 24px;
+  padding: 34px 38px;
+  border-radius: var(--radius-lg);
+  background: var(--gradient-cta);
+  color: #fff;
+  box-shadow: var(--shadow-lg);
+}
+
+.landing-price-unlimited::after {
+  content: '';
+  position: absolute;
+  top: -120px;
+  right: -60px;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.2), transparent 68%);
+  pointer-events: none;
+}
+
+.landing-price-unlimited-copy,
+.landing-price-unlimited-side {
+  position: relative;
+  z-index: 1;
+}
+
+.landing-price-unlimited-tag {
+  display: inline-flex;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.landing-price-unlimited h3 {
+  margin: 14px 0 8px;
+  color: #fff;
+  font-size: clamp(1.4rem, 2.2vw, 1.85rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.landing-price-unlimited p {
+  max-width: 52ch;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.landing-price-unlimited-side {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 16px;
+  text-align: right;
+}
+
+/* `.landing-page-shell a { color: inherit }` tugmaga blokning oq rangini
+   berardi — oq tugmada oq yozuv ko'rinmasdi */
+.landing-price-unlimited .landing-btn-white {
+  min-width: 190px;
+  color: var(--teal-deep);
+}
+
+.landing-price-unlimited-amount b {
+  display: block;
+  font-size: clamp(1.7rem, 2.6vw, 2.3rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.landing-price-unlimited-amount span {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.9rem;
+}
+
+.landing-price-notes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px 28px;
+  margin-top: 32px;
+}
+
+.landing-price-notes > div {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.landing-price-notes .landing-icon-box {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.landing-price-notes .landing-icon-box svg {
+  font-size: 1.15rem;
+}
+
+.landing-price-notes strong {
+  display: block;
+  color: var(--ink);
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+
+.landing-price-notes p {
+  margin: 4px 0 0;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+@media (max-width: 1023px) {
+  .landing-price-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 26px 20px;
+  }
+
+  .landing-price-audience {
+    min-height: 0;
+  }
+
+  .landing-price-notes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .landing-price-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .landing-price-unlimited {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 28px 24px;
+  }
+
+  .landing-price-unlimited-side {
+    align-items: flex-start;
+    width: 100%;
+    text-align: left;
+  }
+
+  .landing-price-unlimited-side .landing-btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-price-card {
+    transition: none;
+  }
+
+  .landing-price-card:hover {
+    transform: none;
+  }
 }
 
 .landing-cta-section {

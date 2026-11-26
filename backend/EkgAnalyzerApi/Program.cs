@@ -61,6 +61,14 @@ builder.Services.AddScoped<AuditLogService>();
 builder.Services.AddScoped<ParasitologyAnalyseService>();
 builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<SuperAdminService>();   // SuperAdmin kabineti (tasks-superadmin.md)
+// Tariflar, oylik limit, kredit balansi va CLICK to'lovi (`Billing:*`, `Click:*`)
+builder.Services.Configure<EkgAnalyzerApi.Services.Billing.BillingOptions>(
+    builder.Configuration.GetSection(EkgAnalyzerApi.Services.Billing.BillingOptions.SectionName));
+builder.Services.Configure<EkgAnalyzerApi.Services.Click.ClickOptions>(
+    builder.Configuration.GetSection(EkgAnalyzerApi.Services.Click.ClickOptions.SectionName));
+builder.Services.AddScoped<EkgAnalyzerApi.Services.Billing.BillingService>();
+builder.Services.AddScoped<EkgAnalyzerApi.Services.Click.ClickMerchantApiService>();
+builder.Services.AddScoped<EkgAnalyzerApi.Services.Click.ClickCheckoutLinkBuilder>();
 builder.Services.AddSingleton<IFileStorage, FileStorageService>();
 builder.Services.AddScoped<DocumentVerificationService>();
 builder.Services.AddScoped<PdfReportService>();     // PDF hisobot generatsiyasi
@@ -84,6 +92,14 @@ builder.Services.AddHttpClient("PythonApi", client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["PythonApi:BaseUrl"] ?? "http://127.0.0.1:8000");
     client.Timeout = TimeSpan.FromMinutes(5); // AI tahlil uzoq davom etishi mumkin
+
+    // Python tomonda `PROXY_SHARED_KEY` bilan BIR XIL qiymat: Python faqat shu
+    // sarlavhali so'rovni qabul qiladi, ya'ni foydalanuvchi o'z tokeni bilan
+    // .NET ni (tarif limiti, klinika tekshiruvi) chetlab Python ga bevosita
+    // murojaat qila olmaydi. Bo'sh bo'lsa sarlavha yuborilmaydi.
+    var proxyKey = builder.Configuration["PythonApi:ProxyKey"];
+    if (!string.IsNullOrWhiteSpace(proxyKey))
+        client.DefaultRequestHeaders.Add("X-Nmed-Proxy-Key", proxyKey.Trim());
 });
 // DbContext ulash
 builder.Services.AddDbContext<MedDataDB>(options =>
@@ -257,6 +273,18 @@ using (var scope = app.Services.CreateScope())
     {
         var logger = services.GetRequiredService<ILogger<Program>>();
         logger.LogError(ex, "Migration bajarishda xatolik yuz berdi. Server noto'g'ri holatda ishga tushgan bo'lishi mumkin.");
+    }
+}
+// CLICK ulangan, lekin na imzo, na IP ro'yxati tekshirilmayapti: bunda
+// Prepare/Complete rad etiladi (`ClickOptions.AcceptsPayments`) — sababi logda.
+{
+    var click = app.Services.GetRequiredService<Microsoft.Extensions.Options.IOptions<EkgAnalyzerApi.Services.Click.ClickOptions>>().Value;
+    if (click.IsConfigured && !click.IsSecured)
+    {
+        app.Logger.LogWarning(click.AllowUnsecured
+            ? "Click HIMOYASIZ ishlayapti (Click:AllowUnsecured=true) — soxta to'lov yuborish mumkin. Faqat sinov uchun!"
+            : "Click sozlangan, lekin himoyasiz — to'lovlar QABUL QILINMAYDI: "
+              + "Click:VerifySignature=true qiling yoki Click:AllowedIps ni to'ldiring.");
     }
 }
 if (app.Environment.IsDevelopment() || app.Configuration.GetValue("Swagger:Enabled", false))

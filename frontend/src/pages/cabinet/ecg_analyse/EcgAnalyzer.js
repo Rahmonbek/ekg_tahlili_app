@@ -20,6 +20,7 @@ import {
 import { useAnalyzerPage } from '../../../components/analyzer/useAnalyzerPage';
 
 import { analyzeEkgFile, analyzeEkgFileSave } from '../../../host/EkgService';
+import { ensureCanAnalyze } from '../../../host/requests/BillingRequest';
 import { useBackgroundAnalysis } from '../../../hooks/useBackgroundAnalysis';
 import { get_ecg_analyses_by_patcient_id } from '../../../host/requests/ECGAnalyseRequest';
 import { useStore } from '../../../store/Store';
@@ -91,6 +92,9 @@ export default function EcgAnalyzer() {
         // `force_duplicate` bayrog'i bilan qayta yuboriladi (T-096).
         if (checkAI) {
             // ─── AI rejimi: fonda ishlaydi, forma darhol tozalanadi ───
+            // Tarif/limit tekshiruvi forma tozalanishidan OLDIN (aks holda 402 da
+            // kiritilgan ma'lumot yo'qolardi)
+            if (!(await ensureCanAnalyze())) return;
             const send = (data) => runInBackground({
                 type: 'ecg',
                 label: t('bg_label_ecg', { defaultValue: 'EKG tahlil' }),

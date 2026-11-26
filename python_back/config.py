@@ -50,6 +50,14 @@ DATABASE_URL: str = os.getenv(
 JWT_SECRET: str = os.getenv("JWT_SECRET", "")
 JWT_ALGORITHM: str = "HS256"
 
+# .NET proksi bilan umumiy kalit (`PythonApi__ProxyKey` bilan BIR XIL).
+# Berilsa, token talab qiladigan barcha endpointlar faqat shu kalitli
+# so'rovni qabul qiladi — Python API tashqaridan ochiq bo'lsa ham
+# (`analyse.nmed.uz`) foydalanuvchi o'z tokeni bilan .NET ni chetlab
+# (tarif limiti, klinika/xodim tekshiruvi) bevosita tahlil yubora olmaydi.
+# Bo'sh — tekshirilmaydi (eski xatti-harakat).
+PROXY_SHARED_KEY: str = os.getenv("PROXY_SHARED_KEY", "").strip()
+
 if not JWT_SECRET:
     raise RuntimeError(
         "JWT_SECRET topilmadi! "

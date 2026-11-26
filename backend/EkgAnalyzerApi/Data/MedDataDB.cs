@@ -59,6 +59,15 @@ namespace EkgAnalyzerApi.Data
         public DbSet<DischargeSummaryComplaint> DischargeSummaryComplaints { get; set; }
         public DbSet<DischargeSummaryConsultation> DischargeSummaryConsultations { get; set; }
         public DbSet<DischargeSummaryPrescription> DischargeSummaryPrescriptions { get; set; }
+        // Tariflar va to'lovlar (migratsiya `20261126000000_Billing`)
+        public DbSet<BillingPlan> BillingPlans { get; set; }
+        public DbSet<ClinicBillingAccount> ClinicBillingAccounts { get; set; }
+        public DbSet<ClinicSubscription> ClinicSubscriptions { get; set; }
+        public DbSet<BillingOrder> BillingOrders { get; set; }
+        public DbSet<ClickTransaction> ClickTransactions { get; set; }
+        public DbSet<BillingTransaction> BillingTransactions { get; set; }
+        public DbSet<BillingUsage> BillingUsages { get; set; }
+
         public DbSet<VideoCallSession> VideoCallSessions { get; set; }
         public DbSet<VideoConference> VideoConferences { get; set; }
         public DbSet<VideoConferenceParticipant> VideoConferenceParticipants { get; set; }

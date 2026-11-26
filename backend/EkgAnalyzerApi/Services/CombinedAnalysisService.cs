@@ -366,6 +366,22 @@ public class CombinedAnalysisService
         return dto;
     }
 
+    /// <summary>
+    /// Shu bemorning AYNAN SHU manbalar to'plami uchun xato bilan tugagan
+    /// (`status = -1`) avvalgi xulosalari. Tarif hisobida kerak: xato xulosa
+    /// o'rniga yaratilgan yangisi qayta hisoblanmaydi.
+    /// </summary>
+    public async Task<List<int>> GetFailedTwinIdsAsync(CombinedAnalysis entity, CancellationToken ct = default)
+    {
+        if (string.IsNullOrEmpty(entity.SourceFingerprint)) return new List<int>();
+
+        return await _context.CombinedAnalyses.AsNoTracking()
+            .Where(c => c.PatientId == entity.PatientId && c.Id != entity.Id && c.Status == -1
+                        && c.SourceFingerprint == entity.SourceFingerprint)
+            .Select(c => c.Id)
+            .ToListAsync(ct);
+    }
+
     /// <summary>Kompleks xulosani o'chiradi. Tarkib kaskad bilan o'chadi.</summary>
     public async Task<bool> DeleteAsync(int id, CancellationToken ct = default)
     {

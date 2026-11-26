@@ -1,0 +1,267 @@
+/* Tarif va to'lovlar (`bil-*`). Ranglar platformaning `theme.js` qiymatlari
+   bilan bir xil; sarlavha va tashqi ramka — umumiy `main_card`. */
+
+.bil {
+  --bil-primary: #00B39A;
+  --bil-primary-deep: #008574;
+  --bil-primary-soft: #E6F7F4;
+  --bil-ink: #0f172a;
+  --bil-text: #334155;
+  --bil-muted: #64748b;
+  --bil-line: #e2e8f0;
+  --bil-bg: #f6f8fb;
+  --bil-warn: #F59E0B;
+  --bil-danger: #DC2626;
+  color: var(--bil-text);
+  font-size: 14px;
+}
+
+.bil-body { background: var(--bil-bg); }
+.bil-alert { margin-bottom: 14px; }
+.bil-muted { color: var(--bil-muted); font-weight: 400; }
+.bil-plus { color: #15803d; font-variant-numeric: tabular-nums; }
+.bil-minus { color: var(--bil-ink); font-variant-numeric: tabular-nums; }
+
+/* ── Kartochka ── */
+.bil-card {
+  background: #fff;
+  border: 1px solid var(--bil-line);
+  border-radius: 14px;
+  padding: 20px 22px;
+  min-width: 0;
+}
+.bil-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.bil-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--bil-muted);
+}
+.bil-card-head .ant-tag { margin-inline-end: 0; }
+
+/* ── Yuqori qator: joriy tarif + balans ── */
+.bil-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.bil-plan-name {
+  margin: 0 0 14px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--bil-ink);
+}
+.bil-usage { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.bil-usage strong {
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--bil-ink);
+  font-variant-numeric: tabular-nums;
+}
+.bil-usage span { font-size: 15px; color: var(--bil-muted); }
+
+.bil-bar { height: 10px; border-radius: 6px; background: #eef2f7; overflow: hidden; }
+.bil-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--bil-primary);
+  transition: width .5s ease;
+}
+.bil-bar--warn span { background: var(--bil-warn); }
+.bil-bar--full span { background: var(--bil-danger); }
+
+.bil-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0 0;
+}
+.bil-facts dt { font-size: 12.5px; color: var(--bil-muted); margin-bottom: 3px; }
+.bil-facts dd { margin: 0; font-size: 15px; font-weight: 600; color: var(--bil-ink); font-variant-numeric: tabular-nums; }
+.bil-facts dd .bil-muted { font-size: 13px; }
+
+.bil-empty { margin: 4px 0 0; font-size: 15px; line-height: 1.6; color: var(--bil-muted); max-width: 46ch; }
+
+.bil-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--bil-line);
+}
+.bil-type { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--bil-text); }
+.bil-type i { width: 9px; height: 9px; border-radius: 3px; flex: none; }
+.bil-type b { color: var(--bil-ink); font-variant-numeric: tabular-nums; }
+
+/* Balans */
+.bil-balance-value {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--bil-ink);
+  font-variant-numeric: tabular-nums;
+}
+.bil-balance-value small { font-size: 15px; font-weight: 600; color: var(--bil-muted); }
+.bil-balance-hint { margin: 6px 0 16px; font-size: 13.5px; color: var(--bil-muted); }
+
+.bil-presets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+.bil-preset {
+  height: 36px;
+  border: 1px solid var(--bil-line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--bil-text);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: border-color .15s, background .15s, color .15s;
+}
+.bil-preset:hover { border-color: var(--bil-primary); }
+.bil-preset.is-active { border-color: var(--bil-primary); background: var(--bil-primary-soft); color: var(--bil-primary-deep); }
+.bil-preset:focus-visible { outline: 2px solid var(--bil-primary); outline-offset: 2px; }
+
+.bil-topup-row { display: flex; gap: 8px; }
+.bil-topup-row .ant-input-number-group-wrapper { flex: 1; min-width: 0; }
+.bil-fineprint { margin: 12px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--bil-muted); }
+
+/* ── Tariflar ── */
+.bil-section-title { margin: 0 0 4px; font-size: 18px; font-weight: 700; color: var(--bil-ink); }
+.bil-section-sub { margin: 0 0 16px; font-size: 14px; color: var(--bil-muted); max-width: 80ch; }
+
+.bil-plans {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 28px;
+}
+.bil-plan {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid var(--bil-line);
+  border-radius: 14px;
+  padding: 22px 18px 18px;
+  transition: border-color .2s, box-shadow .2s;
+}
+.bil-plan:hover { border-color: #b9e6de; box-shadow: 0 8px 24px -14px rgba(0, 179, 154, .45); }
+.bil-plan.is-popular { border-color: var(--bil-primary); box-shadow: 0 10px 28px -16px rgba(0, 179, 154, .6); }
+.bil-plan.is-current { background: linear-gradient(180deg, #f1fbf9, #fff 60%); }
+.bil-plan-badge {
+  position: absolute;
+  top: -11px;
+  left: 16px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--bil-primary);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.bil-plan h4 { margin: 0 0 10px; font-size: 15px; font-weight: 700; color: var(--bil-primary-deep); }
+.bil-plan-limit { font-size: 13.5px; color: var(--bil-muted); margin-bottom: 12px; }
+.bil-plan-limit strong { font-size: 26px; font-weight: 700; color: var(--bil-ink); font-variant-numeric: tabular-nums; }
+.bil-plan-price {
+  padding-top: 12px;
+  border-top: 1px solid var(--bil-line);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--bil-ink);
+  font-variant-numeric: tabular-nums;
+}
+.bil-plan-price small { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 400; color: var(--bil-muted); }
+.bil-plan ul { list-style: none; margin: 14px 0 18px; padding: 0; display: grid; gap: 8px; flex: 1; align-content: start; }
+.bil-plan li { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 1.45; color: var(--bil-text); }
+.bil-plan li .anticon { color: var(--bil-primary); margin-top: 3px; flex: none; }
+
+/* ── Tarix ── */
+.bil-history { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+
+/* ── Tarifni yoqish oynasi ── */
+.bil-buy-lines { margin: 4px 0 14px; }
+.bil-buy-lines > div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; font-size: 14.5px; }
+.bil-buy-lines dt { color: #64748b; }
+.bil-buy-lines dd { margin: 0; font-weight: 600; color: #0f172a; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bil-buy-lines .is-discount dd { color: #15803d; }
+.bil-buy-lines .is-total { border-top: 1px solid #e2e8f0; margin-top: 4px; padding-top: 13px; }
+.bil-buy-lines .is-total dt { color: #0f172a; font-weight: 700; }
+.bil-buy-lines .is-total dd { font-size: 20px; font-weight: 700; }
+.bil-buy-note { margin: 0 0 12px; font-size: 13px; line-height: 1.55; color: #64748b; }
+.bil-buy-actions { display: grid; gap: 10px; margin-top: 18px; }
+
+/* ── Limit oynasi (402) va ogohlantirish chizig'i — `.bil` dan tashqarida ── */
+.bil-limit { text-align: center; padding: 8px 4px 4px; }
+.bil-limit-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 14px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #FEF3C7;
+  color: #B45309;
+  font-size: 26px;
+}
+.bil-limit h3 { margin: 0 0 8px; font-size: 18px; font-weight: 700; color: #0f172a; }
+.bil-limit p { margin: 0 auto 6px; max-width: 40ch; font-size: 14.5px; line-height: 1.6; color: #475569; }
+.bil-limit-meta { font-size: 13px; color: #64748b; }
+.bil-limit-actions { display: grid; gap: 8px; margin-top: 18px; }
+
+.bil-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 1px solid #FDE68A;
+  background: #FFFBEB;
+  color: #92400E;
+  font-size: 14px;
+}
+.bil-strip.is-blocked { border-color: #FECACA; background: #FEF2F2; color: #991B1B; }
+.bil-strip a { font-weight: 700; color: inherit; text-decoration: underline; white-space: nowrap; }
+
+/* ── Moslashuv ── */
+/* Yon panel bilan birga ikki jadval yonma-yon sig'maydi — ustma-ust */
+@media (max-width: 1500px) {
+  .bil-history { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 1280px) {
+  .bil-plans { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 1024px) {
+  .bil-top, .bil-history { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 768px) {
+  .bil-plans { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bil-facts { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .bil-usage strong { font-size: 32px; }
+  .bil-topup-row { flex-direction: column; }
+}
+@media (max-width: 480px) {
+  .bil-plans { grid-template-columns: minmax(0, 1fr); }
+  .bil-presets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bil-card { padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bil-bar span, .bil-plan, .bil-preset { transition: none; }
+}
