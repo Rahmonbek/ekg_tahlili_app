@@ -1527,5 +1527,18 @@
   "pending_conclusion": "Ожидают заключения",
   "pending_conclusion_list": "Анализы без заключения",
   "no_pending_conclusion": "Нет анализов, ожидающих заключения — все написаны",
-  "unknown_patient": "Неизвестный пациент"
+  "unknown_patient": "Неизвестный пациент",
+  "nav_discharges": "Выписки",
+  "dc_days": "{{count}} дн.",
+  "dc_mine_tag": "вы",
+  "dc_analyses_short": "Анализы",
+  "dc_scope_all": "Мои пациенты",
+  "dc_scope_mine": "Выписанные мной",
+  "dc_search_ph": "Имя пациента или № ИБ",
+  "dc_all_doctors": "Все врачи",
+  "dc_registry_empty": "Выписки не найдены. Выписка оформляется из карточки пациента.",
+  "dash_patients_short": "пациентов",
+  "dash_combined_auto": "автоматически",
+  "dash_avg_stay": "Средний срок пребывания",
+  "dash_discharge_doctors": "Выписавшие врачи"
 }

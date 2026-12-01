@@ -5,7 +5,7 @@ import { MdOutlineMedicalInformation } from "react-icons/md";
 import { GiTestTubes } from "react-icons/gi";
 import { RiPulseLine } from 'react-icons/ri';
 import { GiMicroscope, GiBrain } from 'react-icons/gi';
-import { VideoCameraOutlined, TeamOutlined, MedicineBoxOutlined, SafetyCertificateOutlined, DashboardOutlined, QuestionCircleOutlined, AppstoreOutlined, BankOutlined, UserOutlined, FileSearchOutlined, BookOutlined, RobotOutlined, ShoppingOutlined } from '@ant-design/icons';
+import { VideoCameraOutlined, TeamOutlined, MedicineBoxOutlined, SafetyCertificateOutlined, DashboardOutlined, QuestionCircleOutlined, AppstoreOutlined, BankOutlined, UserOutlined, FileSearchOutlined, BookOutlined, RobotOutlined, ShoppingOutlined, FileDoneOutlined } from '@ant-design/icons';
 
 // Klinika ichidagi ish bandlari. SuperAdmin (1) ga ko'rsatilmaydi: uning
 // klinikasi yo'q, bu ro'yxatlar esa klinika bo'yicha filtrlanadi — u
@@ -114,6 +114,17 @@ export const routers = [
         title: "patcients",
         tools: "patcients",
         role_id: CLINIC_ROLES,
+        unread_key: null,
+        requires_active: true
+    },
+    {
+        // Vipiskalar: admin/direktor — klinikaning barchasi, shifokor — o'zi
+        // chiqargan va o'ziga tegishli bemorlarniki. Hamshira vipiska ko'rmaydi.
+        path: '/discharges',
+        icon: <FileDoneOutlined />,
+        title: "nav_discharges",
+        tools: "discharges",
+        role_id: [2, 3, 4],
         unread_key: null,
         requires_active: true
     },

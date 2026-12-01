@@ -22,6 +22,7 @@ import CombinedAnalyseView from './combined_analyse/CombinedAnalyseView'
 import CombinedAnalysesList from './combined_analyse/CombinedAnalysesList'
 import CombinedAnalyzer from './combined_analyse/CombinedAnalyzer'
 import DischargeEditor from './discharge/DischargeEditor'
+import DischargeList from './discharge/DischargeList'
 import Profile from './pages/Profile'
 import AuditLogs from './pages/AuditLogs'
 import SystemStatus from './pages/SystemStatus'
@@ -317,6 +318,12 @@ export default function Main() {
                         <Route path="/patcients/:patientId/discharge/new" element={
                             <ClinicGatedRoute allowedRoles={[4]} userRole={user.roleId} clinicIsActive={clinicIsActive}>
                                 <DischargeEditor />
+                            </ClinicGatedRoute>
+                        } />
+                        {/* Vipiskalar ro'yxati: admin/direktor — klinikaniki, shifokor — o'z bemorlariniki */}
+                        <Route path="/discharges" element={
+                            <ClinicGatedRoute allowedRoles={[2, 3, 4]} userRole={user.roleId} clinicIsActive={clinicIsActive}>
+                                <DischargeList />
                             </ClinicGatedRoute>
                         } />
                         <Route path="/discharges/:id/edit" element={

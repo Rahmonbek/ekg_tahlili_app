@@ -127,6 +127,34 @@ public class DischargeListItemDTO
     public DateTime? UpdatedAt { get; set; }
 }
 
+/// <summary>«Vipiskalar» sahifasidagi qator — bemor ma'lumoti bilan.</summary>
+public class DischargeRegistryItemDTO : DischargeListItemDTO
+{
+    public int PatientId { get; set; }
+    public string? PatientName { get; set; }
+    public DateOnly? PatientBirthDate { get; set; }
+    public bool? PatientGender { get; set; }
+    public int DoctorId { get; set; }
+
+    /// <summary>Vipiskaga kiritilgan tahlillar soni.</summary>
+    public int AnalysesCount { get; set; }
+}
+
+/// <summary>Filtr uchun: ko'rinadigan vipiskalar muallifi va soni.</summary>
+public class DischargeDoctorFacetDTO
+{
+    public int Id { get; set; }
+    public string? Name { get; set; }
+    public int Count { get; set; }
+}
+
+public class DischargeRegistryDTO
+{
+    public List<DischargeRegistryItemDTO> Items { get; set; } = new();
+    public int TotalCount { get; set; }
+    public List<DischargeDoctorFacetDTO> Doctors { get; set; } = new();
+}
+
 public class DischargeByPatientDTO
 {
     /// <summary>Joriy foydalanuvchi shu bemorga vipiska chiqara oladimi.</summary>

@@ -6,6 +6,8 @@ import { ReloadOutlined } from '@ant-design/icons';
 import { Bar } from 'react-chartjs-2';
 import { FaHeartbeat, FaPlus, FaFlask, FaChartLine, FaUserInjured, FaUsers, FaExclamationTriangle, FaClipboardList, FaFileMedicalAlt, FaUpload } from 'react-icons/fa';
 import { RiPulseLine } from 'react-icons/ri';
+import { GiBrain } from 'react-icons/gi';
+import { FileDoneOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { useStore } from '../../store/Store';
 import { get_dashboard_overview, get_doctor_dashboard } from '../../host/requests/DashboardRequest';
@@ -338,6 +340,82 @@ export default function Dashboard() {
                                 {t(m.newLabel)}
                             </button>
                         ))}
+                    </div>
+
+                    {/* ── Kompleks AI xulosalar va vipiskalar ── */}
+                    <div className={`dash-grid${data.discharges ? ' dash-grid--halves' : ''}`}>
+                        {data.combined && (
+                            <section className="dash-panel">
+                                <div className="dash-panel-head">
+                                    <h3><span className="dash-panel-icon dash-panel-icon--violet"><GiBrain /></span>
+                                        {t('combined_analyses', { defaultValue: 'Kompleks AI xulosalari' })}</h3>
+                                    {!locked && <Link to="/combined-analyses">{t('dash_all', { defaultValue: 'Barchasi' })} →</Link>}
+                                </div>
+                                <div className="dash-mini">
+                                    <div className="dash-mini-main">
+                                        <div className="dash-mini-value">{fmt(data.combined.total)}</div>
+                                        <div className="dash-typecard-sub">
+                                            {t('dash_today', { defaultValue: 'bugun' })} <b>{plus(data.combined.today)}</b> · {t('dash_this_month', { defaultValue: 'shu oy' })} <b>{fmt(data.combined.month)}</b> · {fmt(data.combined.patients)} {t('dash_patients_short', { defaultValue: 'bemor' })}
+                                        </div>
+                                    </div>
+                                    <div className="dash-mini-side">
+                                        <SeverityBar row={data.combined} />
+                                        <div className="dash-legend">
+                                            <span><i style={{ background: SEV.normal }} />{t('normal', { defaultValue: 'Normal' })} <b>{fmt(data.combined.normal)}</b></span>
+                                            <span><i style={{ background: SEV.moderate }} />{t('avarage', { defaultValue: "O'rta" })} <b>{fmt(data.combined.moderate)}</b></span>
+                                            <span><i style={{ background: SEV.severe }} />{t('danger', { defaultValue: 'Xavfli' })} <b>{fmt(data.combined.severe)}</b></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="dash-status">
+                                    <span><i style={{ background: '#16a34a' }} />{t('dash_ready', { defaultValue: 'tayyor' })} <b>{fmt(data.combined.ready)}</b></span>
+                                    <span><i style={{ background: '#3b82f6' }} />{t('dash_in_progress', { defaultValue: 'jarayonda' })} <b>{fmt(data.combined.pending)}</b></span>
+                                    {data.combined.failed > 0 && (
+                                        <span><i style={{ background: '#dc2626' }} />{t('dash_errors', { defaultValue: 'xato' })} <b>{fmt(data.combined.failed)}</b></span>
+                                    )}
+                                    {data.combined.auto > 0 && (
+                                        <span><i style={{ background: '#7c3aed' }} />{t('dash_combined_auto', { defaultValue: 'avtomatik' })} <b>{fmt(data.combined.auto)}</b></span>
+                                    )}
+                                </div>
+                            </section>
+                        )}
+
+                        {data.discharges && (
+                            <section className="dash-panel">
+                                <div className="dash-panel-head">
+                                    <h3><span className="dash-panel-icon dash-panel-icon--blue"><FileDoneOutlined /></span>
+                                        {t('dc_list_title', { defaultValue: 'Vipiskalar' })}</h3>
+                                    {!locked && <Link to="/discharges">{t('dash_all', { defaultValue: 'Barchasi' })} →</Link>}
+                                </div>
+                                <div className="dash-mini">
+                                    <div className="dash-mini-main">
+                                        <div className="dash-mini-value">{fmt(data.discharges.total)}</div>
+                                        <div className="dash-typecard-sub">
+                                            {t('dash_this_month', { defaultValue: 'shu oy' })} <b>{fmt(data.discharges.month)}</b> · {fmt(data.discharges.patients)} {t('dash_patients_short', { defaultValue: 'bemor' })}
+                                        </div>
+                                    </div>
+                                    <div className="dash-mini-facts">
+                                        <div>
+                                            <span>{t('dash_avg_stay', { defaultValue: "O'rtacha yotish" })}</span>
+                                            <b>{data.discharges.avgStay != null
+                                                ? t('dc_days', { count: Number(data.discharges.avgStay), defaultValue: '{{count}} kun' })
+                                                : '—'}</b>
+                                        </div>
+                                        {data.scope === 'doctor' ? (
+                                            <div>
+                                                <span>{t('dc_scope_mine', { defaultValue: 'Men chiqarganlar' })}</span>
+                                                <b>{fmt(data.discharges.mine)}</b>
+                                            </div>
+                                        ) : (
+                                            <div>
+                                                <span>{t('dash_discharge_doctors', { defaultValue: 'Chiqargan shifokorlar' })}</span>
+                                                <b>{fmt(data.discharges.doctors)}</b>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            </section>
+                        )}
                     </div>
 
                     {/* ── Dinamika va AI jiddiyligi ── */}

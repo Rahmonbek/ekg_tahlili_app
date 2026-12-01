@@ -219,9 +219,87 @@ public class DashboardOverviewService
             };
         }
 
+        // ── Kompleks AI xulosalar ────────────────────────────────────────
+        // «Kompleks AI» ro'yxati bilan bir xil qamrov: admin/direktor —
+        // klinikaniki; shifokor/hamshira — o'z tahlillari bemorlariniki.
+        var combinedWhere = scope == "clinic"
+            ? "c.clinic_id = @cid"
+            : $"c.patient_id IN (SELECT patient_id FROM ({a}) v)";
+        var combinedRow = (await SqlRows.QueryAsync(_db, $@"
+            SELECT count(*)                                              AS total,
+                   count(*) FILTER (WHERE c.created_at >= @today)        AS today,
+                   count(*) FILTER (WHERE c.created_at >= @month)        AS month,
+                   count(*) FILTER (WHERE c.status = 2)                  AS ready,
+                   count(*) FILTER (WHERE c.status IN (0, 1))            AS pending,
+                   count(*) FILTER (WHERE c.status = -1)                 AS failed,
+                   count(*) FILTER (WHERE c.is_auto)                     AS auto,
+                   count(DISTINCT c.patient_id)                          AS patients,
+                   count(*) FILTER (WHERE c.status = 2 AND c.ai_answer_data ->> 'automatic_analysis_bool' = '1') AS normal,
+                   count(*) FILTER (WHERE c.status = 2 AND c.ai_answer_data ->> 'automatic_analysis_bool' = '2') AS moderate,
+                   count(*) FILTER (WHERE c.status = 2 AND c.ai_answer_data ->> 'automatic_analysis_bool' = '3') AS severe
+              FROM combined_analyses c
+             WHERE {combinedWhere}", args)).FirstOrDefault();
+        long ready = L(combinedRow?["ready"]), cNormal = L(combinedRow?["normal"]),
+             cModerate = L(combinedRow?["moderate"]), cSevere = L(combinedRow?["severe"]);
+        var combined = new
+        {
+            total = L(combinedRow?["total"]),
+            today = L(combinedRow?["today"]),
+            month = L(combinedRow?["month"]),
+            ready,
+            pending = L(combinedRow?["pending"]),
+            failed = L(combinedRow?["failed"]),
+            auto = L(combinedRow?["auto"]),
+            patients = L(combinedRow?["patients"]),
+            normal = cNormal,
+            moderate = cModerate,
+            severe = cSevere,
+            unrated = ready - cNormal - cModerate - cSevere,
+        };
+
+        // ── Vipiskalar («Vipiskalar» sahifasi bilan bir xil qamrov) ──────
+        // Admin/direktor — klinikaniki; shifokor — o'zi chiqarganlari va o'z
+        // bemorlariniki (DischargeSummaryService.VisibleQuery); hamshira — yo'q.
+        object? discharges = null;
+        if (scope != "nurse")
+        {
+            var dArgs = new Dictionary<string, object?>(args);
+            string dWhere;
+            if (scope == "clinic")
+            {
+                dWhere = "d.clinic_id = @cid";
+            }
+            else
+            {
+                dArgs["@dcid"] = user.ClinicId ?? 0;
+                dWhere = $"(d.doctor_id = @did OR (d.clinic_id = @dcid AND d.patient_id IN (SELECT patient_id FROM ({a}) v)))";
+            }
+            var mineSql = scope == "doctor" ? "count(*) FILTER (WHERE d.doctor_id = @did)" : "0";
+            var row = (await SqlRows.QueryAsync(_db, $@"
+                SELECT count(*)                                         AS total,
+                       count(*) FILTER (WHERE d.created_at >= @month)   AS month,
+                       count(DISTINCT d.patient_id)                     AS patients,
+                       count(DISTINCT d.doctor_id)                      AS doctors,
+                       {mineSql}                                        AS mine,
+                       round(avg(d.discharge_date - d.admission_date + 1), 1) AS avg_stay
+                  FROM discharge_summaries d
+                 WHERE {dWhere}", dArgs)).FirstOrDefault();
+            discharges = new
+            {
+                total = L(row?["total"]),
+                month = L(row?["month"]),
+                patients = L(row?["patients"]),
+                doctors = L(row?["doctors"]),
+                mine = L(row?["mine"]),
+                avgStay = row?["avg_stay"] == null ? (decimal?)null : Convert.ToDecimal(row["avg_stay"]),
+            };
+        }
+
         return new
         {
             scope,
+            combined,
+            discharges,
             months = Months,
             total = Sum(types),
             byType = types,

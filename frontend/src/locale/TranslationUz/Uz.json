@@ -1507,5 +1507,18 @@
   "pending_conclusion": "Xulosa kutmoqda",
   "pending_conclusion_list": "Xulosa yozilmagan tahlillar",
   "no_pending_conclusion": "Xulosa kutayotgan tahlil yo'q — barchasi yozilgan",
-  "unknown_patient": "Noma'lum bemor"
+  "unknown_patient": "Noma'lum bemor",
+  "nav_discharges": "Vipiskalar",
+  "dc_days": "{{count}} kun",
+  "dc_mine_tag": "siz",
+  "dc_analyses_short": "Tahlillar",
+  "dc_scope_all": "Mening bemorlarim",
+  "dc_scope_mine": "Men chiqarganlar",
+  "dc_search_ph": "Bemor ismi yoki ИБ raqami",
+  "dc_all_doctors": "Barcha shifokorlar",
+  "dc_registry_empty": "Vipiska topilmadi. Vipiska bemor kartasidan chiqariladi.",
+  "dash_patients_short": "bemor",
+  "dash_combined_auto": "avtomatik",
+  "dash_avg_stay": "O'rtacha yotish",
+  "dash_discharge_doctors": "Chiqargan shifokorlar"
 }

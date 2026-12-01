@@ -7,6 +7,15 @@ import { httpDeleteRequest, httpGetRequest, httpPostRequest, httpPutRequest } fr
  * PDF — `downloadReport('discharge', id, lang)` (ReportRequest.js).
  */
 
+/**
+ * «Vipiskalar» sahifasi: admin/direktor — klinikaniki, shifokor — o'zi chiqargan
+ * va o'ziga tegishli bemorlarniki.
+ * @param {{page:number, pageSize:number, search?:string, doctorId?:number, mine?:boolean, dateFrom?:string, dateTo?:string}} params
+ */
+export const get_discharge_registry = (params) => {
+    return httpGetRequest("/discharge-summaries", params)
+}
+
 /** Bemorning vipiskalari + `canCreate` (joriy foydalanuvchi yangisini chiqara oladimi). */
 export const get_discharges_by_patient = (patientId) => {
     return httpGetRequest(`/discharge-summaries/by-patient/${patientId}`)

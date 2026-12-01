@@ -15,8 +15,12 @@ namespace EkgAnalyzerApi.Services;
 ///   • Yaratish — faqat shifokor (rol 4) va faqat O'ZIGA yo'naltirilgan
 ///     bemorga (bemorlar ro'yxatidagi qoida — <see cref="PatientVisibility"/>).
 ///   • Tahrirlash / o'chirish — faqat vipiskani yaratgan shifokor.
-///   • Ko'rish / PDF — yaratgan shifokor, shuningdek o'sha klinikaning
-///     admini va direktori (faqat o'qish).
+///   • Ko'rish / PDF (faqat o'qish) — o'sha klinikaning admini va
+///     direktori (barcha vipiskalar); shifokor — o'zi chiqarganlari VA
+///     o'ziga tegishli bemorlarniki (bemorlar ro'yxatidagi qoida), boshqa
+///     shifokor chiqargan bo'lsa ham (2026-12-01, loyiha egasining talabi).
+///     Qoida bitta joyda — <see cref="VisibleQuery"/>: «Vipiskalar» sahifasi,
+///     bemor kartasi, ko'rish va PDF unga tayanadi.
 ///
 /// Vipiskaga tanlash mumkin bo'lgan tahlillar:
 ///   (a) shu shifokorga yo'naltirilgan (yoki u yuklagan) tahlillar — sanasidan
@@ -64,20 +68,47 @@ public class DischargeSummaryService
         return await PatientVisibility.VisiblePatientIds(_context, user).ContainsAsync(patientId, ct);
     }
 
-    /// <summary>Vipiskani ko'rish huquqi: yaratgan shifokor yoki shu klinika admini/direktori.</summary>
+    /// <summary>Vipiskani ko'rish huquqi — <see cref="VisibleQuery"/> qoidasi.</summary>
     public async Task<bool> CanViewAsync(int userId, int roleId, DischargeSummary entity, CancellationToken ct = default)
     {
-        if (roleId == RoleConstants.Doctor)
-            return await DoctorIdAsync(userId, ct) == entity.DoctorId;
+        var user = await LoadUserAsync(userId, ct);
+        return user != null && await VisibleQuery(user).AnyAsync(d => d.Id == entity.Id, ct);
+    }
 
-        if (roleId is RoleConstants.Admin or RoleConstants.Director)
+    private Task<User?> LoadUserAsync(int userId, CancellationToken ct) =>
+        _context.Users.AsNoTracking()
+            .Include(u => u.Doctor)
+            .FirstOrDefaultAsync(u => u.Id == userId, ct);
+
+    /// <summary>
+    /// Foydalanuvchi ko'ra oladigan vipiskalar (faqat o'qish):
+    /// admin/direktor — o'z klinikasiniki; shifokor — o'zi chiqarganlari va
+    /// o'ziga tegishli bemorlarniki (<see cref="PatientVisibility"/>, o'z
+    /// klinikasida); qolganlar — hech biri.
+    /// </summary>
+    private IQueryable<DischargeSummary> VisibleQuery(User user)
+    {
+        var query = _context.DischargeSummaries.AsNoTracking();
+
+        if (user.RoleId is RoleConstants.Admin or RoleConstants.Director && user.ClinicId != null)
         {
-            var clinicId = await _context.Users.AsNoTracking()
-                .Where(u => u.Id == userId).Select(u => u.ClinicId).FirstOrDefaultAsync(ct);
-            return clinicId == entity.ClinicId;
+            var clinicId = user.ClinicId.Value;
+            return query.Where(d => d.ClinicId == clinicId);
         }
 
-        return false;
+        if (user.RoleId == RoleConstants.Doctor && user.Doctor != null)
+        {
+            var doctorId = user.Doctor.Id;
+            if (user.ClinicId == null)
+                return query.Where(d => d.DoctorId == doctorId);
+
+            var clinicId = user.ClinicId.Value;
+            var patients = PatientVisibility.VisiblePatientIds(_context, user);
+            return query.Where(d => d.DoctorId == doctorId
+                || (d.ClinicId == clinicId && patients.Contains(d.PatientId)));
+        }
+
+        return query.Where(d => false);
     }
 
     public async Task<bool> CanViewAsync(int userId, int roleId, int dischargeId, CancellationToken ct = default)
@@ -478,28 +509,15 @@ public class DischargeSummaryService
     public async Task<DischargeByPatientDTO> GetByPatientAsync(int userId, int roleId, int patientId,
         CancellationToken ct = default)
     {
-        var query = _context.DischargeSummaries.AsNoTracking()
+        var user = await LoadUserAsync(userId, ct);
+        if (user == null) return new DischargeByPatientDTO();
+        var doctorId = user.Doctor?.Id;
+
+        var rows = await VisibleQuery(user)
             .Include(d => d.Doctor)
-            .Where(d => d.PatientId == patientId);
-
-        var doctorId = await DoctorIdAsync(userId, ct);
-
-        if (roleId == RoleConstants.Doctor)
-        {
-            query = query.Where(d => d.DoctorId == doctorId);
-        }
-        else if (roleId is RoleConstants.Admin or RoleConstants.Director)
-        {
-            var clinicId = await _context.Users.AsNoTracking()
-                .Where(u => u.Id == userId).Select(u => u.ClinicId).FirstOrDefaultAsync(ct);
-            query = query.Where(d => d.ClinicId == clinicId);
-        }
-        else
-        {
-            return new DischargeByPatientDTO();
-        }
-
-        var rows = await query.OrderByDescending(d => d.DischargeDate).ThenByDescending(d => d.Id).ToListAsync(ct);
+            .Where(d => d.PatientId == patientId)
+            .OrderByDescending(d => d.DischargeDate).ThenByDescending(d => d.Id)
+            .ToListAsync(ct);
 
         return new DischargeByPatientDTO
         {
@@ -517,6 +535,107 @@ public class DischargeSummaryService
                 CreatedAt = d.CreatedAt,
                 UpdatedAt = d.UpdatedAt,
             }).ToList(),
+        };
+    }
+
+    /// <summary>
+    /// «Vipiskalar» sahifasi: foydalanuvchi ko'ra oladigan vipiskalar
+    /// (<see cref="VisibleQuery"/>), qidiruv va filtrlar bilan, sahifalangan.
+    /// `search` — bemor F.I.O. yoki ИБ raqami (bo'sh joy bilan ajratilgan
+    /// har bir so'z topilishi kerak); sanalar — chiqarilgan sana bo'yicha.
+    /// </summary>
+    public async Task<DischargeRegistryDTO> GetRegistryAsync(
+        int userId, int page, int pageSize, string? search, int? doctorId, bool mine,
+        DateOnly? dateFrom, DateOnly? dateTo, CancellationToken ct = default)
+    {
+        var user = await LoadUserAsync(userId, ct);
+        if (user == null) return new DischargeRegistryDTO();
+        var myDoctorId = user.Doctor?.Id;
+
+        var visible = VisibleQuery(user);
+
+        // Shifokor filtri ro'yxati — filtrlardan oldingi to'plamdan
+        var facets = await visible
+            .GroupBy(d => d.DoctorId)
+            .Select(g => new { DoctorId = g.Key, Count = g.Count() })
+            .ToListAsync(ct);
+        var facetIds = facets.Select(f => f.DoctorId).ToList();
+        var facetNames = await _context.Doctors.AsNoTracking()
+            .Where(d => facetIds.Contains(d.Id))
+            .Select(d => new { d.Id, d.LastName, d.FirstName })
+            .ToListAsync(ct);
+
+        var query = visible;
+        if (mine && myDoctorId != null)
+            query = query.Where(d => d.DoctorId == myDoctorId);
+        if (doctorId is > 0)
+            query = query.Where(d => d.DoctorId == doctorId);
+        if (dateFrom != null)
+            query = query.Where(d => d.DischargeDate >= dateFrom);
+        if (dateTo != null)
+            query = query.Where(d => d.DischargeDate <= dateTo);
+
+        foreach (var word in (search ?? "").Trim().ToLowerInvariant()
+                     .Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(5))
+        {
+            var w = word;
+            query = query.Where(d => d.HistoryNumber.ToLower().Contains(w)
+                || d.Patient!.LastName.ToLower().Contains(w)
+                || d.Patient.FirstName.ToLower().Contains(w)
+                || d.Patient.SureName.ToLower().Contains(w));
+        }
+
+        var total = await query.CountAsync(ct);
+        var rows = await query
+            .OrderByDescending(d => d.DischargeDate).ThenByDescending(d => d.Id)
+            .Skip((page - 1) * pageSize).Take(pageSize)
+            .Select(d => new
+            {
+                d.Id, d.HistoryNumber, d.DocumentDate, d.AdmissionDate, d.DischargeDate,
+                d.DiagnosisMain, d.DoctorId, d.PatientId, d.CreatedAt, d.UpdatedAt,
+                DoctorLast = d.Doctor!.LastName, DoctorFirst = d.Doctor.FirstName,
+                PatientLast = d.Patient!.LastName, PatientFirst = d.Patient.FirstName,
+                PatientSure = d.Patient.SureName, d.Patient.BirthDate, d.Patient.Gender,
+                AnalysesCount = d.Items.Count,
+            })
+            .ToListAsync(ct);
+
+        return new DischargeRegistryDTO
+        {
+            TotalCount = total,
+            Items = rows.Select(r => new DischargeRegistryItemDTO
+            {
+                Id = r.Id,
+                HistoryNumber = r.HistoryNumber,
+                DocumentDate = r.DocumentDate,
+                AdmissionDate = r.AdmissionDate,
+                DischargeDate = r.DischargeDate,
+                DiagnosisMain = r.DiagnosisMain,
+                DoctorId = r.DoctorId,
+                DoctorName = PersonNameHelper.Display(r.DoctorLast, r.DoctorFirst),
+                IsMine = myDoctorId != null && r.DoctorId == myDoctorId,
+                PatientId = r.PatientId,
+                PatientName = string.Join(' ', new[] { r.PatientLast, r.PatientFirst, r.PatientSure }
+                    .Where(s => !string.IsNullOrWhiteSpace(s))),
+                PatientBirthDate = r.BirthDate,
+                PatientGender = r.Gender,
+                AnalysesCount = r.AnalysesCount,
+                CreatedAt = r.CreatedAt,
+                UpdatedAt = r.UpdatedAt,
+            }).ToList(),
+            Doctors = facets
+                .Select(f =>
+                {
+                    var n = facetNames.FirstOrDefault(x => x.Id == f.DoctorId);
+                    return new DischargeDoctorFacetDTO
+                    {
+                        Id = f.DoctorId,
+                        Name = n == null ? null : PersonNameHelper.Display(n.LastName, n.FirstName),
+                        Count = f.Count,
+                    };
+                })
+                .OrderBy(f => f.Name)
+                .ToList(),
         };
     }
 

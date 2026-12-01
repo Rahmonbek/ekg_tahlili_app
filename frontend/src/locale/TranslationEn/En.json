@@ -1527,5 +1527,18 @@
   "pending_conclusion": "Awaiting conclusion",
   "pending_conclusion_list": "Analyses without a conclusion",
   "no_pending_conclusion": "No analyses awaiting a conclusion — all are written",
-  "unknown_patient": "Unknown patient"
+  "unknown_patient": "Unknown patient",
+  "nav_discharges": "Discharge summaries",
+  "dc_days": "{{count}} day(s)",
+  "dc_mine_tag": "you",
+  "dc_analyses_short": "Analyses",
+  "dc_scope_all": "My patients",
+  "dc_scope_mine": "Issued by me",
+  "dc_search_ph": "Patient name or case history No.",
+  "dc_all_doctors": "All doctors",
+  "dc_registry_empty": "No discharge summaries found. A summary is issued from the patient card.",
+  "dash_patients_short": "patients",
+  "dash_combined_auto": "automatic",
+  "dash_avg_stay": "Average stay",
+  "dash_discharge_doctors": "Issuing doctors"
 }

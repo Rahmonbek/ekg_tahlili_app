@@ -29,6 +29,28 @@ public class DischargeSummaryController : ControllerBase
     }
 
     /// <summary>
+    /// «Vipiskalar» sahifasi: admin/direktor — klinikaning barcha vipiskalari;
+    /// shifokor — o'zi chiqarganlari va o'ziga tegishli bemorlarniki.
+    /// GET api/discharge-summaries?page=1&amp;pageSize=20&amp;search=&amp;doctorId=&amp;mine=false&amp;dateFrom=&amp;dateTo=
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> GetRegistry(
+        int page = 1, int pageSize = 20, string? search = null, int? doctorId = null,
+        bool mine = false, DateOnly? dateFrom = null, DateOnly? dateTo = null)
+    {
+        if (!_currentUser.IsAuthenticated) return Unauthorized(new { message = "Token invalid" });
+        if (_currentUser.RoleId is not (RoleConstants.Admin or RoleConstants.Director or RoleConstants.Doctor))
+            return StatusCode(403, new { message = "Vipiskalar ro'yxati faqat admin, direktor va shifokor uchun" });
+
+        if (page < 1) page = 1;
+        if (pageSize < 1 || pageSize > 100) pageSize = 20;
+
+        var result = await _service.GetRegistryAsync(
+            _currentUser.UserId, page, pageSize, search, doctorId, mine, dateFrom, dateTo);
+        return Ok(result);
+    }
+
+    /// <summary>
     /// Bemorning vipiskalari va joriy foydalanuvchi yangisini chiqara olishi.
     /// GET api/discharge-summaries/by-patient/{patientId}
     /// </summary>

@@ -310,8 +310,16 @@ klinika `users.clinic_id` dan, boshqa klinika ko'rinmaydi).
 («Выписка из истории болезни»).
 
 * **Kim**: faqat shifokor (rol 4) va faqat O'ZIGA yo'naltirilgan bemorga
-  (`PatientVisibility` qoidasi). Tahrirlash/o'chirish — yaratgan shifokor;
-  admin/direktor o'z klinikasinikini faqat ko'radi va PDF yuklaydi.
+  (`PatientVisibility` qoidasi). Tahrirlash/o'chirish — yaratgan shifokor.
+  Ko'rish/PDF (`DischargeSummaryService.VisibleQuery` — yagona qoida):
+  admin/direktor — o'z klinikasining barchasi; shifokor — o'zi chiqarganlari
+  VA o'ziga tegishli bemorlarniki (boshqa shifokor chiqargan bo'lsa ham,
+  2026-12-01); hamshira — ko'rmaydi.
+* **«Vipiskalar» sahifasi** `/discharges` (menyu, rol 2/3/4;
+  `pages/cabinet/discharge/DischargeList.js`, API `GET api/discharge-summaries`):
+  qidiruv (F.I.O. yoki ИБ), shifokor va chiqarilgan sana filtri, PDF;
+  shifokorda «Mening bemorlarim / Men chiqarganlar». Vipiska bu yerda
+  yaratilmaydi — bemor kartasidan.
 * **Oqim**: bemor kartasi → «Vipiska chiqarish» → oynada ИБ raqami,
   vipiska sanasi, yotqizilish/chiqarilish sanalari (shifokor KIRITADI) →
   `/patcients/:id/discharge/new`. Tahrirlash: `/discharges/:id/edit`.
@@ -435,7 +443,10 @@ ochilardi, admin panelida esa katta raqam faqat BUGUNGI son edi.
   bemorlar soni (`PatientVisibility` — bemorlar ro'yxati bilan bir xil),
   oxirgi 12 oy grafigi, oxirgi va xavfli natijalar; admin uchun xodimlar
   faolligi, shifokor uchun xulosa kutayotganlar soni (ro'yxati mavjud
-  `api/doctor-dashboard` dan). Eski `api/dashboard/statistics` saqlangan.
+  `api/doctor-dashboard` dan), kompleks AI xulosalar (holat, jiddiylik,
+  avtomatik) va vipiskalar (jami, shu oy, o'rtacha yotish; hamshirada yo'q) —
+  qamrov «Kompleks AI» va «Vipiskalar» ro'yxatlari bilan bir xil.
+  Eski `api/dashboard/statistics` saqlangan.
 * **Qamrov tahlil RO'YXATLARI bilan bir xil** (aks holda kartochkadagi son
   ro'yxatdagi songa to'g'ri kelmaydi): admin/direktor — klinika; shifokor —
   o'zi yuklagan YOKI biriktirilgan; hamshira — o'zi yuklagan. Ro'yxat
