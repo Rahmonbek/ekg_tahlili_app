@@ -60,6 +60,7 @@ builder.Services.AddScoped<PythonApiProxyService>();
 builder.Services.AddScoped<AuditLogService>();
 builder.Services.AddScoped<ParasitologyAnalyseService>();
 builder.Services.AddScoped<DashboardService>();
+builder.Services.AddScoped<DashboardOverviewService>();
 builder.Services.AddScoped<SuperAdminService>();   // SuperAdmin kabineti (tasks-superadmin.md)
 // Tariflar, oylik limit, kredit balansi va CLICK to'lovi (`Billing:*`, `Click:*`)
 builder.Services.Configure<EkgAnalyzerApi.Services.Billing.BillingOptions>(

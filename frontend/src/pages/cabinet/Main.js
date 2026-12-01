@@ -151,11 +151,9 @@ export default function Main() {
                         <Route path="/" element={
                             user.roleId === 1
                                 ? <SaDashboard />
-                                : user.roleId === 2 || user.roleId === 3
-                                ? <Dashboard />
-                                : <ClinicActivationGate isActive={clinicIsActive}>
-                                    <EcgAnalysesList />
-                                </ClinicActivationGate>
+                                // Klinika rollari (2..5): to'liq statistika paneli. Ilgari
+                                // shifokor/hamshiraga bu yerda EKG ro'yxati ochilardi.
+                                : <Dashboard />
                         } />
                         <Route path="/cabinet" element={<Navigate to="/" replace />} />
                         <Route path="/dashboard" element={<Dashboard />} />

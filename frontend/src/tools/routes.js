@@ -117,6 +117,17 @@ export const routers = [
         unread_key: null,
         requires_active: true
     },
+    // Klinika laboratoriya statistikasi + klinik qoidalar asosidagi xavf signallari.
+    // Menyuda «Tarif va to'lovlar» dan TEPADA turadi (foydalanuvchi talabi, 2026-12-01).
+    {
+        path: '/lab-statistics',
+        icon: <FaChartLine />,
+        title: "nav_lab_statistics",
+        tools: "lab-statistics",
+        role_id: [2, 3],
+        unread_key: null,
+        requires_active: true
+    },
     {
         // Tarif va to'lovlar: joriy tarif, limit sarfi, kredit balansi, CLICK.
         // Shifoxona faollashtirilmagan bo'lsa ham ochiq — to'lov shu yerdan qilinadi.
@@ -138,18 +149,6 @@ export const routers = [
         role_id: [2, 3],
         unread_key: null,
         requires_active: false
-    },
-
-
-    // Klinika laboratoriya statistikasi + klinik qoidalar asosidagi xavf signallari
-    {
-        path: '/lab-statistics',
-        icon: <FaChartLine />,
-        title: "nav_lab_statistics",
-        tools: "lab-statistics",
-        role_id: [2, 3],
-        unread_key: null,
-        requires_active: true
     },
 
     // ── Online Konsultatsiya — Admin/Direktor ──────────────────────────────────

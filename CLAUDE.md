@@ -425,6 +425,27 @@ bilan to'plamlar sotuvi. To'lov YO'Q — buyurtma so'rovi, menejer qo'ng'iroq qi
 * SuperAdmin `/sa/shop` (`SaShopOrders.js`, `api/superadmin/shop/orders`):
   holat new → contacted → completed | cancelled, izoh, spamni o'chirish.
 
+**Bosh sahifa** (`/`, 2026-12-01) — login qilgandan keyingi birinchi sahifa
+admin/direktor, shifokor VA hamshira uchun bitta: `pages/cabinet/Dashboard.js`
++ `Dashboard.css` (`dash-*`). Ilgari shifokor/hamshiraga `/` da EKG ro'yxati
+ochilardi, admin panelida esa katta raqam faqat BUGUNGI son edi.
+
+* `GET api/dashboard/overview` → `Services/DashboardOverviewService.cs` (xom
+  SQL `SqlRows`): jami/bugun/shu oy, tur bo'yicha holat va AI jiddiyligi,
+  bemorlar soni (`PatientVisibility` — bemorlar ro'yxati bilan bir xil),
+  oxirgi 12 oy grafigi, oxirgi va xavfli natijalar; admin uchun xodimlar
+  faolligi, shifokor uchun xulosa kutayotganlar soni (ro'yxati mavjud
+  `api/doctor-dashboard` dan). Eski `api/dashboard/statistics` saqlangan.
+* **Qamrov tahlil RO'YXATLARI bilan bir xil** (aks holda kartochkadagi son
+  ro'yxatdagi songa to'g'ri kelmaydi): admin/direktor — klinika; shifokor —
+  o'zi yuklagan YOKI biriktirilgan; hamshira — o'zi yuklagan. Ro'yxat
+  qoidasi o'zgarsa `AnalysesSql` ni ham o'zgartiring.
+* "Bugun"/"shu oy" — yuklangan vaqt (`created_at`); oylar grafigi —
+  tahlilning O'Z sanasi (`analysis_date`), arxiv bir kunda yuklansa ham
+  klinika tarixi ko'rinsin.
+* Menyudagi «Statistika» (`/lab-statistics`) — BOSHQA sahifa, bunga
+  aloqasi yo'q; u menyuda «Tarif va to'lovlar» dan tepada turadi.
+
 **SuperAdmin kabineti** (rol 1, `tasks-superadmin.md`) — butun platformani
 kuzatish va boshqarish: panel, klinikalar, xodimlar, bemorlar, barcha 6 turdagi
 tahlillar, spravochniklar + lab katalogi, AI xarajati (`ai_usage`), audit, tizim holati.

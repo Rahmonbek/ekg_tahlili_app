@@ -74,7 +74,7 @@ export const dashboardTour = [
         titleKey: 'tour_dash_stats_title',
         titleFallback: 'Statistika kartochkalari',
         descKey: 'tour_dash_stats_desc',
-        descFallback: 'Katta raqam — bugungi ko\'rsatkich, ostidagi "Jami" — butun davr uchun. Kartochkani bosib tegishli ro\'yxatga o\'tasiz.',
+        descFallback: 'Katta raqam — jami tahlillar soni; ostida bugun va shu oyda yuklanganlari hamda patologiya ulushi. Kartochkani bosib tegishli ro\'yxatga o\'tasiz.',
     },
     {
         selector: '[data-tour="dash-menu"]',

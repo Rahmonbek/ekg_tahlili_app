@@ -61,10 +61,9 @@ export default function SideBar() {
         if (path === '/' || path === '/cabinet' || path === '/dashboard') {
             // SuperAdmin uchun bosh sahifa — uning boshqaruv paneli
             if (user?.roleId === 1) return item.tools === 'sa-dashboard';
-            // Admin/Direktor uchun Dashboard ko'rsatiladi — hech qanday item highlighted bo'lmasin
-            if (user && (user.roleId === 2 || user.roleId === 3)) return false;
-            // Boshqa rollar uchun ecg-analyses highlighted
-            return item.tools === 'ecg-analyses';
+            // Klinika rollari (admin, direktor, shifokor, hamshira) uchun bosh
+            // sahifa — statistika paneli; menyuda unga mos band yo'q
+            return false;
         }
 
         // Bevosita path match: ro'yxat va view sahifalar (/ecg-analyses, /ecg-analyses/view/123)
@@ -89,9 +88,9 @@ export default function SideBar() {
         />
     )}
     <div className={`sidebar ${!open_menu?"closed_menu":''}`}>
-        {/* Shifokor uchun logotip profil sahifasiga olib boradi (o'sha yerda
-            unga yuborilgan tahlillar va statistika ko'rinadi); qolganlar uchun bosh sahifa */}
-        <Link to={user?.roleId === 4 ? '/profile' : '/'} className='sidebar_head'>
+        {/* Logotip — bosh sahifa (statistika paneli) barcha rollar uchun.
+            Ilgari shifokor profilga olib borilardi: uning statistikasi o'sha yerda edi */}
+        <Link to='/' className='sidebar_head'>
             <img src={logo} alt="logo"/>
             <h1>N MED AI</h1>
         </Link>

@@ -1,0 +1,220 @@
+/* Bosh sahifa (`dash-*`) — login qilgandan keyingi birinchi sahifa.
+   Ramka platformadagi `main_card`; ichidagi halqa diagramma laboratoriya
+   statistikasidagi `Ring` (`ls3-*`) — uning o'zgaruvchilari shu yerda
+   `.dash` ildizida beriladi (SuperAdmin `.sa` bilan bir xil usul). */
+
+.dash {
+  --ls3-ink: #0f172a;
+  --ls3-text: #334155;
+  --ls3-muted: #64748b;
+  --ls3-faint: #94a3b8;
+  --ls3-line: #e2e8f0;
+  --ls3-bg: #f6f8fb;
+  --dash-primary: #00B39A;
+  --dash-primary-soft: #E6F7F4;
+  --dash-ink: #0f172a;
+  --dash-text: #334155;
+  --dash-muted: #64748b;
+  --dash-line: #e2e8f0;
+  --dash-bg: #f6f8fb;
+  color: var(--dash-text);
+  font-size: 14px;
+}
+
+.dash .main_card h1 { gap: 12px; flex-wrap: wrap; }
+.dash-head-sub { font-size: 13px; font-weight: 400; color: var(--dash-muted); margin-left: 10px; }
+.dash-head-actions { display: flex; gap: 10px; align-items: center; }
+.dash-head-date { font-size: 13px; font-weight: 400; color: var(--dash-muted); font-variant-numeric: tabular-nums; }
+.dash-body { background: var(--dash-bg); }
+
+.dash-muted { color: var(--dash-muted); font-size: 13px; }
+.dash-danger { color: #dc2626; font-weight: 600; }
+.dash-warn { color: #b45309; font-weight: 600; }
+.dash-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ── Asosiy ko'rsatkichlar ── */
+.dash-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.dash-kpi {
+  background: #fff;
+  border: 1px solid var(--dash-line);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  min-width: 0;
+  transition: box-shadow .15s, border-color .15s;
+}
+.dash-kpi--link { cursor: pointer; }
+.dash-kpi--link:hover,
+.dash-kpi--link:focus-visible { border-color: var(--dash-primary); box-shadow: 0 4px 14px rgba(0, 179, 154, .12); outline: none; }
+.dash-kpi-icon {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  background: var(--dash-primary-soft);
+  color: var(--dash-primary);
+}
+.dash-kpi--danger .dash-kpi-icon { background: #fee2e2; color: #dc2626; }
+.dash-kpi--warn .dash-kpi-icon { background: #fef3c7; color: #d97706; }
+.dash-kpi--blue .dash-kpi-icon { background: #dbeafe; color: #2563eb; }
+.dash-kpi--violet .dash-kpi-icon { background: #ede9fe; color: #7c3aed; }
+.dash-kpi-body { min-width: 0; }
+.dash-kpi-label { font-size: 13px; color: var(--dash-muted); margin-bottom: 2px; }
+.dash-kpi-value { font-size: 28px; font-weight: 700; line-height: 1.15; color: var(--dash-ink); font-variant-numeric: tabular-nums; }
+.dash-kpi-sub { font-size: 12.5px; color: var(--dash-muted); margin-top: 4px; }
+.dash-kpi-sub b { color: var(--dash-text); }
+
+/* ── Tahlil turlari ── */
+.dash-types {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.dash-typecard {
+  background: #fff;
+  border: 1px solid var(--dash-line);
+  border-radius: 12px;
+  padding: 16px;
+  min-width: 0;
+  cursor: pointer;
+  transition: box-shadow .15s, border-color .15s, transform .15s;
+}
+.dash-typecard:hover,
+.dash-typecard:focus-visible { border-color: var(--dash-primary); box-shadow: 0 4px 16px rgba(15, 23, 42, .08); transform: translateY(-2px); outline: none; }
+.dash-typecard--locked { cursor: default; opacity: .6; }
+.dash-typecard--locked:hover { border-color: var(--dash-line); box-shadow: none; transform: none; }
+.dash-typecard-head { display: flex; align-items: center; gap: 10px; min-width: 0; margin-bottom: 10px; }
+.dash-typecard-icon { flex: none; width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; font-size: 16px; }
+.dash-typecard-title { flex: 1; min-width: 0; font-weight: 600; color: var(--dash-ink); font-size: 14px; line-height: 1.25; }
+.dash-typecard-new { flex: none; color: #fff; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.dash-typecard-value { font-size: 30px; font-weight: 700; line-height: 1.1; color: var(--dash-ink); font-variant-numeric: tabular-nums; }
+.dash-typecard-sub { font-size: 12.5px; color: var(--dash-muted); margin: 4px 0 12px; }
+.dash-typecard-sub b { color: var(--dash-text); }
+.dash-typecard-foot { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; color: var(--dash-muted); margin-top: 8px; }
+.dash-typecard-foot b { color: var(--dash-text); }
+
+.dash-sevbar { display: flex; height: 6px; border-radius: 6px; overflow: hidden; background: #eef2f7; }
+.dash-sevbar span { display: block; height: 100%; }
+
+/* ── Tez harakatlar ── */
+.dash-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+
+/* ── Panellar ── */
+.dash-grid { display: grid; gap: 14px; margin-bottom: 14px; grid-template-columns: minmax(0, 1fr); }
+.dash-grid:last-child { margin-bottom: 0; }
+.dash-grid--2 { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.dash-grid--halves { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dash-panel {
+  background: #fff;
+  border: 1px solid var(--dash-line);
+  border-radius: 12px;
+  padding: 16px;
+  min-width: 0;
+}
+.dash-panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.dash-panel-head h3 { font-size: 15px; font-weight: 700; color: var(--dash-ink); margin: 0; }
+.dash-panel-head a { font-size: 13px; }
+.dash-chart { height: 300px; position: relative; }
+.dash-empty { color: var(--dash-muted); padding: 24px 0; text-align: center; }
+.dash-empty--big { padding: 56px 0; }
+.dash-empty--big p { margin-bottom: 14px; }
+
+/* AI tahlil holati (halqa ostida) */
+.dash-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #f1f5f9;
+  font-size: 13px;
+  color: var(--dash-muted);
+}
+.dash-status span { display: inline-flex; align-items: center; gap: 6px; }
+.dash-status i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.dash-status b { color: var(--dash-ink); font-variant-numeric: tabular-nums; }
+
+/* ── Tahlillar ro'yxati ── */
+.dash-list { list-style: none; margin: 0; padding: 0; }
+.dash-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 6px;
+  border-bottom: 1px solid #f1f5f9;
+  border-radius: 8px;
+  min-width: 0;
+}
+.dash-list li:last-child { border-bottom: 0; }
+.dash-list-click { cursor: pointer; }
+.dash-list-click:hover { background: var(--dash-bg); }
+.dash-type {
+  flex: none;
+  min-width: 64px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.dash-list-main { flex: 1; min-width: 0; }
+.dash-list-title { font-weight: 600; color: var(--dash-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dash-list-sub { font-size: 12.5px; color: var(--dash-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dash .dash-tag { margin: 0; border-radius: 4px; font-weight: 500; flex: none; }
+
+/* ── Xodimlar jadvali ── */
+.dash-table-wrap { overflow-x: auto; }
+.dash-table { width: 100%; border-collapse: collapse; min-width: 560px; }
+.dash-table th {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dash-muted);
+  text-align: left;
+  padding: 0 10px 8px;
+  border-bottom: 1px solid var(--dash-line);
+  white-space: nowrap;
+}
+.dash-table th.dash-num { text-align: right; }
+.dash-table td { padding: 9px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+.dash-table tr:last-child td { border-bottom: 0; }
+.dash-table td:first-child, .dash-table th:first-child { padding-left: 4px; }
+.dash-bar-col { width: 28%; }
+.dash-bar { display: block; height: 8px; background: #eef2f7; border-radius: 6px; overflow: hidden; }
+.dash-bar span { display: block; height: 100%; border-radius: 6px; background: var(--dash-primary); }
+
+/* ── Moslashuv ── */
+@media (max-width: 1200px) {
+  .dash-kpis, .dash-types { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dash-grid--2 { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 900px) {
+  .dash-grid--halves { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 576px) {
+  .dash-kpis, .dash-types { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .dash-head-sub { display: block; margin: 4px 0 0; }
+  .dash-chart { height: 240px; }
+  .dash-kpi-value { font-size: 24px; }
+  .dash-typecard-value { font-size: 26px; }
+  .dash-type { min-width: 52px; }
+  .dash-actions .quick_action_btn { flex: 1 1 100%; justify-content: center; }
+}
