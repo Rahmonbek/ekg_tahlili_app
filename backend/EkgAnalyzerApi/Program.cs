@@ -57,6 +57,8 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUserService>();
 builder.Services.AddScoped<ClinicService>();;
 builder.Services.AddScoped<PythonApiProxyService>();
+// reCAPTCHA v3 tekshiruvi: login/ro'yxatdan o'tish va landing EKG demo
+builder.Services.AddScoped<ReCaptchaVerifier>();
 builder.Services.AddScoped<AuditLogService>();
 builder.Services.AddScoped<ParasitologyAnalyseService>();
 builder.Services.AddScoped<DashboardService>();
@@ -198,6 +200,18 @@ builder.Services.AddRateLimiter(options => {
             Window = TimeSpan.FromMinutes(10),
             SegmentsPerWindow = 5,
             PermitLimit = 5,
+        }));
+
+    // Landing EKG demo (loginsiz, har biri pullik AI chaqiruvi) — har bir IP dan
+    // `EcgDemo:PerIpPerHour` ta / soat. Kunlik umumiy limit controllerda.
+    var ecgDemoPerIp = Math.Max(1, builder.Configuration.GetValue("EcgDemo:PerIpPerHour", 5));
+    options.AddPolicy("ecg-demo", ctx => System.Threading.RateLimiting.RateLimitPartition.GetSlidingWindowLimiter(
+        EkgAnalyzerApi.Helpers.ClientIp.Resolve(ctx)?.ToString() ?? "unknown",
+        _ => new System.Threading.RateLimiting.SlidingWindowRateLimiterOptions
+        {
+            Window = TimeSpan.FromHours(1),
+            SegmentsPerWindow = 6,
+            PermitLimit = ecgDemoPerIp,
         }));
 });
 // Rolga asoslangan avtorizatsiya siyosatlari.

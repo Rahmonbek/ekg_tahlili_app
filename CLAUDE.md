@@ -433,6 +433,23 @@ bilan to'plamlar sotuvi. To'lov YO'Q — buyurtma so'rovi, menejer qo'ng'iroq qi
 * SuperAdmin `/sa/shop` (`SaShopOrders.js`, `api/superadmin/shop/orders`):
   holat new → contacted → completed | cancelled, izoh, spamni o'chirish.
 
+**Landing EKG demo** (2026-12-10) — `/` dagi «EKG rasmini yuklang» bloki
+(`#sinab-korish`, menyuda «Demo»): login yo'q, bemor ma'lumoti so'ralmaydi.
+
+* `pages/landing/EcgTryDemo.jsx` + `.css` (`etd-*`) → `POST api/demo/ecg/analyze`
+  (`EcgDemoController`, anonim) → Python `/api/demo/ecg-analyze` (xizmat tokeni;
+  foydalanuvchi tokeni 403). Platformadagi EKG RASM tahlili bilan bir xil
+  prompt/model/sxema, natija `AnalysisResultBody` bilan chiziladi.
+* **Hech narsa saqlanmaydi**: fayl diskka, tahlil bazaga yozilmaydi, javob
+  sinxron (1–3 daqiqa). Faqat `ai_usage` ga tokenlar (`module = 'ecg-demo'`).
+  Faqat JPG/PNG (≤ 15 MB). Yuklab olish/PDF yo'q, natijada nusxalash va chop
+  etish o'chirilgan.
+* Xarajat himoyasi (har biri gpt-5.6-sol chaqiruvi): reCAPTCHA v3
+  (`ReCaptchaVerifier`, login bilan umumiy), IP bo'yicha `ecg-demo` limiti,
+  kunlik umumiy limit va bir vaqtdagi so'rovlar soni (jarayon xotirasida).
+  Sozlamalar `EcgDemo:*`: `Enabled` (true), `PerIpPerHour` (5), `DailyLimit`
+  (100), `MaxConcurrent` (3), `RequireRecaptcha` (true — kalit bo'lmasa 503).
+
 **Bosh sahifa** (`/`, 2026-12-01) — login qilgandan keyingi birinchi sahifa
 admin/direktor, shifokor VA hamshira uchun bitta: `pages/cabinet/Dashboard.js`
 + `Dashboard.css` (`dash-*`). Ilgari shifokor/hamshiraga `/` da EKG ro'yxati

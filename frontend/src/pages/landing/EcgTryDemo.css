@@ -1,0 +1,404 @@
+/* Landing — «EKG ni sinab ko'ring» (EcgTryDemo.jsx). O'zgaruvchilar LandingPage.css dan. */
+
+.etd-grid {
+  display: grid;
+  grid-template-columns: minmax(300px, 400px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.etd-panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: 22px;
+}
+
+/* ── Yuklash ── */
+.etd-upload {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  position: sticky;
+  top: calc(var(--nav-height) + 16px);
+}
+
+.etd-drop {
+  position: relative;
+  min-height: 220px;
+  border: 2px dashed var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.2s var(--ease), background 0.2s var(--ease);
+}
+
+.etd-drop:hover,
+.etd-drop:focus-visible,
+.etd-drop.is-dragging {
+  border-color: var(--teal);
+  background: var(--teal-wash);
+  outline: none;
+}
+
+.etd-drop.has-file {
+  cursor: default;
+  border-style: solid;
+  background: #fff;
+}
+
+.etd-drop-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 24px;
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+.etd-drop-empty strong {
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.etd-drop-empty span:last-child {
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.etd-drop-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  color: var(--teal);
+  font-size: 22px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 6px;
+}
+
+.etd-preview {
+  display: block;
+  width: 100%;
+  max-height: 320px;
+  object-fit: contain;
+}
+
+.etd-remove {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(12, 43, 41, 0.72);
+  color: #fff;
+  cursor: pointer;
+}
+
+.etd-remove:hover { background: var(--coral); }
+
+.etd-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.etd-file span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.etd-file small { color: var(--ink-muted); }
+
+.etd-lang {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.etd-lang-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.etd-lang-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  background: var(--surface-soft);
+  border-radius: var(--radius-sm);
+}
+
+.etd-lang-options button {
+  height: 36px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.etd-lang-options button.is-active {
+  background: var(--surface);
+  color: var(--teal-deep);
+  box-shadow: var(--shadow-sm);
+}
+
+.etd-lang-options button:disabled { cursor: not-allowed; }
+
+.etd-submit {
+  width: 100%;
+  justify-content: center;
+}
+
+.etd-submit:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.etd-spin { animation: etd-spin 1s linear infinite; }
+
+@keyframes etd-spin { to { transform: rotate(360deg); } }
+
+.etd-notes {
+  list-style: none;
+  margin: 0;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.etd-notes li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.etd-notes svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--teal);
+}
+
+/* ── Natija ── */
+.etd-output {
+  min-height: 420px;
+  scroll-margin-top: calc(var(--nav-height) + 12px);
+}
+
+.etd-empty {
+  min-height: 376px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+  color: var(--ink-soft);
+}
+
+.etd-empty strong {
+  font-size: 18px;
+  color: var(--ink);
+}
+
+.etd-empty p {
+  max-width: 440px;
+  margin: 0;
+  line-height: 1.6;
+}
+
+.etd-empty-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  color: var(--teal);
+  background: var(--teal-wash);
+  margin-bottom: 6px;
+}
+
+.etd-loading {
+  min-height: 376px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 24px;
+  padding: 8px 12px;
+}
+
+.etd-pulse svg {
+  width: 100%;
+  height: 74px;
+  fill: none;
+  stroke: var(--teal);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-dasharray: 900;
+  stroke-dashoffset: 900;
+  animation: etd-trace 2.4s linear infinite;
+}
+
+@keyframes etd-trace {
+  60% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -900; }
+}
+
+.etd-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.etd-steps li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink-muted);
+  font-size: 15px;
+}
+
+.etd-steps li.is-active {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.etd-steps li.is-done { color: var(--ink-soft); }
+
+.etd-step-dot {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface);
+}
+
+.etd-steps li.is-active .etd-step-dot {
+  border-color: var(--teal);
+  color: var(--teal);
+  box-shadow: 0 0 0 4px var(--teal-wash);
+}
+
+.etd-steps li.is-done .etd-step-dot {
+  border-color: var(--teal);
+  background: var(--teal);
+  color: #fff;
+}
+
+.etd-elapsed {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.etd-error {
+  display: flex;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  background: var(--coral-wash);
+  color: var(--coral);
+}
+
+.etd-error svg {
+  flex: none;
+  font-size: 20px;
+  margin-top: 2px;
+}
+
+.etd-error strong { color: var(--ink); }
+
+.etd-error p {
+  margin: 4px 0 0;
+  color: var(--ink-soft);
+}
+
+/* Natijani nusxalash va chop etish o'chirilgan — demo natijasi yuklab olinmaydi */
+.etd-protected {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.etd-result-foot {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.etd-result-foot p {
+  margin: 0;
+  display: flex;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.etd-result-foot p svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--amber);
+}
+
+.etd-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media print {
+  .etd-result { display: none !important; }
+}
+
+@media (max-width: 900px) {
+  .etd-grid { grid-template-columns: 1fr; }
+  .etd-upload { position: static; }
+  .etd-output { min-height: 0; }
+  .etd-empty,
+  .etd-loading { min-height: 260px; }
+}
+
+@media (max-width: 560px) {
+  .etd-panel { padding: 16px; }
+  .etd-result-actions .landing-btn { width: 100%; justify-content: center; }
+}

@@ -1,4 +1,4 @@
-using System.Net.Http.Headers;
+﻿using System.Net.Http.Headers;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -140,6 +140,36 @@ namespace EkgAnalyzerApi.Services
             var content = new StringContent(json, Encoding.UTF8, "application/json");
 
             _logger.LogInformation("Proxying JSON request to Python API: {Endpoint}", pythonEndpoint);
+
+            try
+            {
+                return await client.PostAsync(pythonEndpoint, content);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Python API proxy xatolik: {Endpoint}", pythonEndpoint);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Tayyor so'rov tanasini (masalan o'zi tuzilgan multipart) Python API ga yuboradi.
+        /// Landing EKG demo uchun: mijoz formasidagi maydonlar ko'chirilmaydi.
+        /// </summary>
+        public async Task<HttpResponseMessage> ProxyContentAsync(
+            string pythonEndpoint,
+            HttpContent content,
+            string? jwtToken = null)
+        {
+            var client = _httpClientFactory.CreateClient("PythonApi");
+
+            if (!string.IsNullOrEmpty(jwtToken))
+            {
+                client.DefaultRequestHeaders.Authorization =
+                    new AuthenticationHeaderValue("Bearer", jwtToken);
+            }
+
+            _logger.LogInformation("Proxying request to Python API: {Endpoint}", pythonEndpoint);
 
             try
             {

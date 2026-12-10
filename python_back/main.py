@@ -1591,6 +1591,103 @@ async def analyze(
         "analyse_file_path": analyse_file_path
     })
 
+
+# ---------------- Landing: loginsiz EKG demo ----------------
+# Bosh sahifadagi «Sinab ko'ring» bloki. Platformadagi EKG RASM tahlili bilan
+# AYNAN bir xil (prompt, model, sxema, javob muhofazasi), lekin:
+#   * hech narsa saqlanmaydi — na fayl diskka, na tahlil/bemor bazaga
+#     (faqat `ai_usage` ga tokenlar soni — xarajatni kuzatish uchun, `ecg-demo`);
+#   * bemor ma'lumoti so'ralmaydi va AI ga yuborilmaydi;
+#   * javob shu so'rovning o'zida qaytadi (fon vazifasi yo'q — natijani keyin
+#     o'qib oladigan yozuv yo'q).
+# Chaqiruvchi faqat .NET `EcgDemoController` (IP limiti, kunlik limit,
+# reCAPTCHA) — ichki xizmat tokeni bilan. Foydalanuvchi tokeni qabul QILINMAYDI,
+# aks holda .NET dagi demo limitlarini chetlab o'tish mumkin bo'lardi.
+_DEMO_ROLE_CLAIMS = ("role", "http://schemas.microsoft.com/ws/2008/06/identity/claims/role")
+
+
+def _sync_ecg_demo_ai(content: bytes, fname: str, lang: str) -> str:
+    """EKG rasmini AI ga yuboradi va tekshirilgan JSON matnni qaytaradi (bazasiz)."""
+    client = OpenAI(
+        api_key=OPENAI_API_KEY,
+        timeout=ai_config.AI_REQUEST_TIMEOUT,
+        # Qayta urinish YO'Q: so'rov sinxron, gateway (nginx/gunicorn) 300 s da
+        # uzadi — ikkinchi urinish javobni baribir foydalanuvchiga yetkazmasdi.
+        max_retries=0,
+    )
+    fobj = io.BytesIO(prepare_ai_image(content))
+    fobj.name = "ecg_demo.jpg"
+    uploaded = client.files.create(file=fobj, purpose="vision")
+    try:
+        resp = ai_config.create_response(
+            client, module="ecg-demo", analysis_id=None, step="analyze",
+            **ai_config.ecg_image_request(),
+            input=[{
+                "role": "user",
+                "content": [
+                    {"type": "input_text", "text": compose_prompt_for_openai_for_img(None, None, None, lang)},
+                    {"type": "input_image", "file_id": uploaded.id, "detail": ai_config.ECG_IMAGE_DETAIL},
+                ],
+            }],
+            text=ai_schema.response_format("ecg"),
+        )
+    finally:
+        # Rasm provayderda qolmasin — xato bo'lsa ham (L-14)
+        ai_config.delete_uploaded_files(client, [uploaded.id], "ecg-demo")
+
+    content_out = ai_result_guard.sanitize(resp.output_text, None, "ecg-demo")
+    if not content_out or not str(content_out).strip():
+        incomplete = getattr(resp, "status", None) == "incomplete"
+        raise RuntimeError(
+            "AI bo'sh natija qaytardi" + (" — javob to'liq emas (token chegarasi)" if incomplete else "")
+        )
+    return content_out
+
+
+@app.post("/api/demo/ecg-analyze")
+async def demo_ecg_analyze(
+    user: dict = Depends(verify_token),
+    file: UploadFile = File(...),
+    lang: str = Form("uz"),
+):
+    if not any(user.get(k) == "System" for k in _DEMO_ROLE_CLAIMS):
+        raise HTTPException(status_code=403, detail="Demo tahlil faqat platforma orqali chaqiriladi.")
+    if OPENAI_API_KEY is None:
+        raise HTTPException(status_code=503, detail="AI xizmati sozlanmagan.")
+
+    lang = lang if lang in ("uz", "ru", "en") else "uz"
+    content = await file.read()
+    fname = prepare_upload_filename(file.filename or "upload", content, default_stem="ecg_demo").lower()
+
+    # Demo faqat RASM qabul qiladi (PDF signal tahlili diskka grafik yozadi)
+    if not fname.endswith((".png", ".jpg", ".jpeg")):
+        raise HTTPException(status_code=400, detail="Faqat EKG rasmi (JPG yoki PNG) yuklang.")
+    try:
+        validate_upload(fname, content, "ecg", lang)
+    except FileValidationError as file_exc:
+        raise HTTPException(status_code=400, detail=file_exc.message)
+
+    mismatch = await _asyncio.to_thread(classify_document, content, fname, "ekg")
+    if mismatch:
+        answer = json.loads(mismatch.to_ai_answer(lang))
+        return JSONResponse(status_code=422, content={
+            "message": answer.get("xabar") or "Yuklangan rasm EKG ga o'xshamaydi."
+        })
+
+    try:
+        content_out = await _asyncio.to_thread(_sync_ecg_demo_ai, content, fname, lang)
+    except Exception as exc:  # noqa: BLE001 — foydalanuvchiga turkumlangan xabar
+        _logger.error("EKG demo AI xatolik [%s]: %s", ai_errors.classify(exc), ai_errors.log_message(exc))
+        answer = json.loads(ai_errors.to_ai_answer(exc, lang))
+        return JSONResponse(status_code=502, content={"message": answer.get("xabar")})
+
+    try:
+        result = json.loads(content_out)
+    except (TypeError, ValueError):
+        result = content_out
+    return JSONResponse(content={"result": result})
+
+
 @app.post("/api/analyze-save")
 async def analyze_save(
     db: Session = Depends(get_db),

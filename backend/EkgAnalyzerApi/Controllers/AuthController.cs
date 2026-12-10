@@ -7,20 +7,17 @@ using Microsoft.AspNetCore.RateLimiting;
 public class AuthController : ControllerBase
 {
     private readonly AuthService _authService;
-    private readonly IConfiguration _configuration;
     private readonly ILogger<AuthController> _logger;
-    private readonly IHttpClientFactory _httpClientFactory;
+    private readonly EkgAnalyzerApi.Services.ReCaptchaVerifier _recaptcha;
 
     public AuthController(
         AuthService authService,
-        IConfiguration configuration,
         ILogger<AuthController> logger,
-        IHttpClientFactory httpClientFactory)
+        EkgAnalyzerApi.Services.ReCaptchaVerifier recaptcha)
     {
         _authService = authService;
-        _configuration = configuration;
         _logger = logger;
-        _httpClientFactory = httpClientFactory;
+        _recaptcha = recaptcha;
     }
 
     // ========================= REGISTER =========================
@@ -118,42 +115,9 @@ public class AuthController : ControllerBase
             mustChangePassword = result.MustChangePassword
         });
     }
-    private async Task<bool> IsReCaptchaValid(string? token)
-    {
-        if (string.IsNullOrEmpty(token)) return false;
+    // Tekshiruv umumiy servisda — landing EKG demo ham shundan foydalanadi
+    private Task<bool> IsReCaptchaValid(string? token) => _recaptcha.VerifyAsync(token);
 
-        var secretKey = _configuration["ReCaptcha:SecretKey"];
-        if (string.IsNullOrEmpty(secretKey))
-            return false;
-
-        // IHttpClientFactory orqali: har chaqiruvda `new HttpClient()` yaratish
-        // socket exhaustion (TIME_WAIT to'planishi) muammosiga olib keladi.
-        var client = _httpClientFactory.CreateClient("ReCaptcha");
-
-        try
-        {
-            var response = await client.PostAsync(
-                $"https://www.google.com/recaptcha/api/siteverify?secret={secretKey}&response={token}",
-                null);
-
-            if (!response.IsSuccessStatusCode) return false;
-
-            var jsonString = await response.Content.ReadAsStringAsync();
-            dynamic result = Newtonsoft.Json.JsonConvert.DeserializeObject(jsonString)!;
-
-            // Google JSON boolean true qaytaradi (string "true" emas!)
-            // v3 da 'success' true bo'lishi va 'score' (ball) kamida 0.5 bo'lishi tavsiya etiladi
-            bool success = result.success == true;
-            double score = result.score != null ? (double)result.score : 0.0;
-            return success && score >= 0.5;
-        }
-        catch (Exception ex)
-        {
-            // Google javob bermasa login cheksiz kutib qolmasin (timeout HttpClient da sozlangan)
-            _logger.LogWarning(ex, "reCAPTCHA tekshiruvini bajarib bo'lmadi");
-            return false;
-        }
-    }
     // ========================= LOGIN =========================
     [HttpPost("login")]
     [EnableRateLimiting("strict")]

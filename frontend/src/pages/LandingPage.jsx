@@ -37,9 +37,11 @@ import { FaHospital, FaMicroscope } from 'react-icons/fa';
 import { FaGaugeHigh, FaHeartPulse } from 'react-icons/fa6';
 import { billing_plans_public } from '../host/requests/BillingRequest';
 import shopAdapter from '../images/shop/adapter-white.webp';
+import EcgTryDemo from './landing/EcgTryDemo';
 
 const navLinks = [
   { label: 'Platforma', href: '#top' },
+  { label: 'Demo', href: '#sinab-korish' },
   { label: 'Xizmatlar', href: '#xizmatlar' },
   { label: 'Konsultatsiya', href: '#konsultatsiya' },
   { label: 'Statistika', href: '#statistika' },
@@ -673,9 +675,9 @@ function Hero() {
             <Link className="landing-btn landing-btn-primary landing-btn-lg" to="/login">
               Platformani ko‘rish <Icon name="arrowRight" />
             </Link>
-            <button className="landing-btn landing-btn-ghost landing-btn-lg" type="button">
-              <Icon name="play" /> Video ko‘rish
-            </button>
+            <a className="landing-btn landing-btn-ghost landing-btn-lg" href="#sinab-korish">
+              <Icon name="upload" /> EKG ni sinab ko‘rish
+            </a>
           </div>
           <div className="landing-hero-stats reveal" data-delay="4">
             <div>
@@ -1576,6 +1578,7 @@ export default function LandingPage() {
       <div className="landing-progress" />
       <Navbar />
       <Hero />
+      <EcgTryDemo />
       <ProblemSolution />
       <BeforeAfter />
       <Features />
