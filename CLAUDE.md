@@ -443,7 +443,9 @@ bilan to'plamlar sotuvi. To'lov YO'Q — buyurtma so'rovi, menejer qo'ng'iroq qi
 * **Hech narsa saqlanmaydi**: fayl diskka, tahlil bazaga yozilmaydi, javob
   sinxron (1–3 daqiqa). Faqat `ai_usage` ga tokenlar (`module = 'ecg-demo'`).
   Faqat JPG/PNG (≤ 15 MB). Yuklab olish/PDF yo'q, natijada nusxalash va chop
-  etish o'chirilgan.
+  etish o'chirilgan, ustida «NMED DEMO» suv belgisi. Ko'rinish: «oyna» kartochka —
+  chapda yuklash/til, o'ngda bo'sh holatda natijaning xira nusxasi, tahlilda
+  kardiomonitor animatsiyasi, natijadan keyin ro'yxatdan o'tish CTA si.
 * Xarajat himoyasi (har biri gpt-5.6-sol chaqiruvi): reCAPTCHA v3
   (`ReCaptchaVerifier`, login bilan umumiy), IP bo'yicha `ecg-demo` limiti,
   kunlik umumiy limit va bir vaqtdagi so'rovlar soni (jarayon xotirasida).
